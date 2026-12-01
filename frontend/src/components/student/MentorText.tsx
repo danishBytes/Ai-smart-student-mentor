@@ -13,7 +13,7 @@ function inline(text: string, keyPrefix: string): ReactNode[] {
     const key = `${keyPrefix}-${i}`;
     const link = part.match(/^\[([^\]\n]{1,200})\]\((https?:\/\/[^)\s]+)\)$/);
     if (link) return <ExternalLink key={key} url={link[2]}>{link[1]}</ExternalLink>;
-    if (part.startsWith('`') && part.endsWith('`') && part.length > 2) return <code key={key} className="rounded bg-purple-50 px-1 font-mono text-[0.9em]">{part.slice(1, -1)}</code>;
+    if (part.startsWith('`') && part.endsWith('`') && part.length > 2) return <code key={key} className="font-mono">{part.slice(1, -1)}</code>;
     if (part.startsWith('**') && part.endsWith('**') && part.length > 4) return <strong key={key}>{part.slice(2, -2)}</strong>;
     if (/^_[^_\n]+_$/.test(part)) return <em key={key} className="text-sm text-gray-600">{part.slice(1, -1)}</em>;
     if (/^\[S\d+\]$/.test(part)) return <sup key={key} className="ml-0.5 font-semibold text-purple-700" aria-label={`Source ${part.slice(2, -1)}`}>{part}</sup>;
@@ -59,12 +59,12 @@ function blocks(text: string): Block[] {
 }
 
 export function MentorText({ text }: { text: string }) {
-  return <div className="space-y-3 break-words">{blocks(text).map((block, b) => {
+  return <div className="mentor-prose break-words">{blocks(text).map((block, b) => {
     const key = `b${b}`;
-    if (block.kind === 'code') return <pre key={key} className="overflow-x-auto rounded-lg bg-gray-900 p-3 text-sm text-gray-100"><code>{block.lines.join('\n')}</code></pre>;
-    if (block.kind === 'h') return <p key={key} className="font-bold">{inline(block.lines[0], key)}</p>;
-    if (block.kind === 'ul') return <ul key={key} className="list-disc space-y-1 pl-5">{block.lines.map((l, i) => <li key={i}>{inline(l, `${key}-${i}`)}</li>)}</ul>;
-    if (block.kind === 'ol') return <ol key={key} start={block.start} className="list-decimal space-y-1 pl-5">{block.lines.map((l, i) => <li key={i}>{inline(l, `${key}-${i}`)}{block.sub[i].length > 0 && <ul className="mt-1 list-disc space-y-1 pl-5">{block.sub[i].map((s, j) => <li key={j}>{inline(s, `${key}-${i}-${j}`)}</li>)}</ul>}</li>)}</ol>;
+    if (block.kind === 'code') return <pre key={key}><code>{block.lines.join('\n')}</code></pre>;
+    if (block.kind === 'h') return <p key={key} className="mentor-h">{inline(block.lines[0], key)}</p>;
+    if (block.kind === 'ul') return <ul key={key} className="list-disc">{block.lines.map((l, i) => <li key={i}>{inline(l, `${key}-${i}`)}</li>)}</ul>;
+    if (block.kind === 'ol') return <ol key={key} start={block.start} className="list-decimal">{block.lines.map((l, i) => <li key={i}>{inline(l, `${key}-${i}`)}{block.sub[i].length > 0 && <ul className="mt-1 list-disc space-y-1 pl-5">{block.sub[i].map((s, j) => <li key={j}>{inline(s, `${key}-${i}-${j}`)}</li>)}</ul>}</li>)}</ol>;
     return <p key={key}>{block.lines.map((l, i) => <span key={i}>{i > 0 && <br />}{inline(l, `${key}-${i}`)}</span>)}</p>;
   })}</div>;
 }

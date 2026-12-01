@@ -74,6 +74,7 @@ test('student academics, report, QR link, PDF and human support', async ({ page,
 
   await page.getByRole('link', { name: 'AI Mentor', exact: true }).click();
   await page.getByLabel('Language for voice and answers').selectOption('hi');
+  await page.getByRole('button', { name: 'Chat history', exact: true }).click();
   await page.getByLabel('New conversation title').fill('Voice check');
   await page.getByRole('button', { name: 'New conversation', exact: true }).click();
   await expect(page.getByLabel('अपने मेंटर को संदेश लिखें')).toBeVisible();

@@ -39,6 +39,7 @@ test('student completes real API workflow', async ({ page }) => {
   await expect(page.getByText(/Completed.*30 minutes reported/).first()).toBeVisible();
   await page.getByRole('link', { name: 'AI Mentor', exact: true }).click();
   await expect(page.getByText('The AI Mentor is switched off.', { exact: false })).toBeVisible();
+  await page.getByRole('button', { name: 'Chat history', exact: true }).click();
   await page.getByLabel('New conversation title').fill('Browser learning plan');
   await page.getByRole('button', { name: 'New conversation', exact: true }).click();
   await page.getByLabel('Message your mentor').fill('How should I learn Python?');

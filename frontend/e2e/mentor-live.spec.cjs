@@ -18,6 +18,8 @@ async function signIn(page, who) {
   await expect(page.getByRole('heading', { name: 'AI Mentor', exact: true })).toBeVisible({ timeout: 60000 });
 }
 async function newConversation(page, title) {
+  // Conversation history lives in a slide-out drawer that starts closed.
+  await page.getByRole('button', { name: 'Chat history', exact: true }).click();
   await page.getByLabel('New conversation title').fill(title);
   await page.getByRole('button', { name: 'New conversation', exact: true }).click();
   await expect(page.getByLabel('Message your mentor')).toBeEnabled();
@@ -114,6 +116,7 @@ test('desktop: skill gaps, Markdown, citations, code, errors and history (studen
 
   // 5. History survives a reload, in order.
   await page.reload();
+  await page.getByRole('button', { name: 'Chat history', exact: true }).click();
   await page.getByRole('navigation', { name: 'Conversations' }).getByRole('button', { name: title }).click();
   const log = page.getByRole('log', { name: 'Message history' });
   await expect(log.locator('article')).toHaveCount(6);
@@ -145,9 +148,8 @@ test('mobile: conversation list, Markdown answer and composer fit a phone (stude
   await page.setViewportSize({ width: 390, height: 844 });
   await signIn(page, 'A');
   await noHorizontalScroll(page);
-  // A long conversation history must not push the chat far below the fold.
-  const nav = await page.getByRole('navigation', { name: 'Conversations' }).boundingBox();
-  expect(nav.height).toBeLessThanOrEqual(260);
+  // Conversation history starts in a closed drawer, so it never pushes the chat below the fold.
+  await expect(page.getByRole('navigation', { name: 'Conversations' })).toBeHidden();
   await newConversation(page, 'Browser verification mobile');
   const answer = await ask(page, 'What should I learn next?');
   await expect(answer.locator('li').first()).toBeVisible();

@@ -187,7 +187,7 @@ export default function Kiosk() {
       <nav className="kiosk-tabs" aria-label="Kiosk sections">{([['summary', t.summary, GraduationCap], ['mentor', t.mentor, Sparkles], ['roadmap', t.roadmap, Route]] as const).map(([key, text, Icon]) => <button key={key} aria-pressed={panel === key} onClick={() => key === 'mentor' ? void openMentor() : setPanel(key)}><Icon size={22} aria-hidden="true" />{text}</button>)}</nav>
       {message && <p role="alert" className="kiosk-alert">{message}</p>}
       {panel === 'summary' && <AcademicPanel t={t} />}
-      {panel === 'mentor' && <div className="kiosk-panel"><p className="mb-3 flex items-center gap-2 text-sm text-slate-600"><Headphones size={18} aria-hidden="true" />{t.headset}</p>{conversation ? <MentorChat id={conversation} language={language} readAloud={readAloud} onReadAloudChange={setReadAloud} /> : <p role="status">…</p>}</div>}
+      {panel === 'mentor' && <div className="kiosk-panel"><p className="mb-3 flex items-center gap-2 text-sm text-slate-600"><Headphones size={18} aria-hidden="true" />{t.headset}</p>{conversation ? <MentorChat id={conversation} language={language} readAloud={readAloud} onReadAloudChange={setReadAloud} notices /> : <p role="status">…</p>}</div>}
       {panel === 'roadmap' && <RoadmapPanel t={t} />}
     </main>}
 
