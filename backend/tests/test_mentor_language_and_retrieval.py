@@ -247,3 +247,11 @@ def test_list_items_emptied_by_validators_are_removed():
     raw = 'Next steps:\n1. This step is invented.\n2. Practise daily.\n- Another invented claim.\n- Review notes.'
     text, _, _ = finalize(raw, False, [], set(), validators=[('test', reject)])
     assert text == 'Next steps:\n2. Practise daily.\n- Review notes.'
+
+
+def test_devanagari_question_is_answered_in_hindi_even_with_english_default(client, auth_headers, provider):
+    reply = ask(client, auth_headers, 'पायथन में लूप क्या है?')
+    metadata = reply['student_context']['response_metadata']
+    assert metadata['language'] == 'hi' and metadata['language_from_question_script'] is True
+    english = ask(client, auth_headers, 'What is a loop in Python?')
+    assert english['student_context']['response_metadata']['language'] == 'en'

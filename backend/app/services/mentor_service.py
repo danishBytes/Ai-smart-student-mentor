@@ -1212,8 +1212,15 @@ def generate(db, user_id, question, history, provider, settings, language=None):
     intent = follow_up_intent(question, history, classify(question))
     audience_text, preferred_language = mentor_context.audience(db, user_id)
     language = language or preferred_language or 'en'
+    # A question written mostly in Devanagari is answered in Hindi even when the selector is on its English
+    # default (live 1 Dec, Cloudflare: "पायथन में लूप क्या है?" with language 'en' was answered in Hinglish).
+    script_hindi = language != 'hi' and devanagari_share(question) >= 0.5
+    if script_hindi:
+        language = 'hi'
     metadata = {'intent': intent.name, 'retrieval': {'policy': intent.retrieval, 'performed': False},
                 'knowledge': [], 'language': language}
+    if script_hindi:
+        metadata['language_from_question_script'] = True
 
     if intent.name == 'out_of_scope':
         metadata['timings_ms'] = {'total': 0}
