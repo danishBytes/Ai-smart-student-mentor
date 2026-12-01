@@ -206,7 +206,7 @@ export default function VerifyEmailPage() {
         <section className="auth-welcome">
           <div className="auth-welcome-content">
             <div className="auth-brand">
-              <div className="brand-mark">T</div>
+              <div className="brand-mark" aria-hidden="true">T</div>
               <span className="brand-name">Trialshopy</span>
             </div>
 

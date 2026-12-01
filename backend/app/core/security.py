@@ -1,6 +1,9 @@
 import os
 import secrets
 import hashlib
+import hmac
+import json
+from uuid import UUID
 
 from datetime import datetime, timedelta, timezone
 
@@ -60,17 +63,31 @@ def verify_password(password: str, hashed_password: str) -> bool:
 # ACCESS TOKEN
 # --------------------------------------------------
 
-def create_access_token(user_id: str) -> str:
+def credential_stamp(user: User) -> str:
+    """Invalidate issued access tokens when credentials or authorization change.
+
+    HMAC keeps the password hash and permission data out of readable JWT claims.
+    """
+    state = [str(user.id), user.hashed_password, user.username, user.role_id,
+             sorted(user.staff_permissions) if user.staff_permissions is not None else None,
+             user.must_change_password, user.is_active]
+    return hmac.new(JWT_SECRET_KEY.encode(), json.dumps(state).encode(), hashlib.sha256).hexdigest()
+
+
+def create_access_token(user: User, *, session_id=None) -> str:
 
     expires_at = datetime.now(timezone.utc) + timedelta(
         minutes=ACCESS_TOKEN_EXPIRE_MINUTES
     )
 
     payload = {
-        "sub": user_id,
+        "sub": str(user.id),
         "exp": expires_at,
-        "type": "access"
+        "type": "access",
+        "credentials": credential_stamp(user),
     }
+    if session_id is not None:
+        payload['sid'] = str(session_id)
 
     return jwt.encode(
         payload,
@@ -153,13 +170,13 @@ def get_current_user(
             algorithms=[JWT_ALGORITHM]
         )
 
-        user_id = payload.get("sub")
+        user_id = UUID(payload.get("sub", ""))
         token_type = payload.get("type")
 
         if not user_id or token_type != "access":
             raise credentials_exception
 
-    except InvalidTokenError:
+    except (InvalidTokenError, ValueError, TypeError, AttributeError):
         raise credentials_exception
 
     user = db.query(User).filter(
@@ -169,4 +186,32 @@ def get_current_user(
     if user is None or not user.is_active:
         raise credentials_exception
 
+    stamp = payload.get('credentials')
+    if not isinstance(stamp, str) or not hmac.compare_digest(stamp, credential_stamp(user)):
+        raise credentials_exception
+    if 'sid' in payload:
+        from app.models.refresh_session import RefreshSession
+        try:
+            session_id = UUID(payload['sid'])
+        except (ValueError, TypeError, AttributeError):
+            raise credentials_exception from None
+        session = db.get(RefreshSession, session_id)
+        if (session is None or session.user_id != user.id or session.revoked_at is not None
+                or session.expires_at <= datetime.now(timezone.utc)):
+            raise credentials_exception
+
     return user
+
+
+def get_current_user_optional(
+    oauth_token: str | None = Depends(oauth2_scheme),
+    bearer_credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
+    db: Session = Depends(get_db)
+):
+    """The signed-in user when a valid token is sent, otherwise None (public endpoints)."""
+    if not (oauth_token or bearer_credentials):
+        return None
+    try:
+        return get_current_user(oauth_token, bearer_credentials, db)
+    except HTTPException:
+        return None

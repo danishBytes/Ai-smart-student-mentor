@@ -1,7 +1,7 @@
 
 import uuid
 
-from sqlalchemy import String, Boolean, DateTime, ForeignKey
+from sqlalchemy import JSON, String, Boolean, DateTime, ForeignKey
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.sql import func
@@ -24,12 +24,35 @@ class User(Base):
         nullable=False
     )
 
-    email: Mapped[str] = mapped_column(
+    # Students sign in with email. Provisioned staff (faculty, admin, super admin) sign in with a
+    # username and may have no email at all.
+    email: Mapped[str | None] = mapped_column(
         String(255),
         unique=True,
         index=True,
+        nullable=True
+    )
+
+    username: Mapped[str | None] = mapped_column(
+        String(50),
+        unique=True,
+        index=True,
+        nullable=True
+    )
+
+    # Set when an account is provisioned or reset with a temporary password.
+    must_change_password: Mapped[bool] = mapped_column(
+        Boolean,
+        default=False,
+        server_default="false",
         nullable=False
     )
+
+    # Administrator permission names granted by a super administrator. NULL means the default
+    # administrator set (accounts created before per-permission management existed).
+    staff_permissions: Mapped[list | None] = mapped_column(JSON(none_as_null=True), nullable=True)
+
+    last_login_at: Mapped[DateTime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
     hashed_password: Mapped[str | None] = mapped_column(
         String(255),
@@ -66,4 +89,12 @@ class User(Base):
         unique=True,
         nullable=True,
         index=True
+    )
+
+    student_profile = relationship(
+        "StudentProfile",
+        back_populates="user",
+        uselist=False,
+        cascade="all, delete-orphan",
+        foreign_keys="StudentProfile.user_id",
     )

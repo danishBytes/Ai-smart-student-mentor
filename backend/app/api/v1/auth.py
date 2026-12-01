@@ -1,10 +1,11 @@
 from datetime import datetime, timezone
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
 
+from app.core import rate_limit
 from app.core.database import get_db
 from app.core.security import (
     hash_password,
@@ -47,6 +48,11 @@ from app.services.email_service import (
 )
 
 from app.services.google_auth_service import verify_google_token
+from app.services import staff_account_service as staff_accounts
+from app.core import audit
+from app.core.security import get_current_user
+from app.schemas.auth import StaffLoginRequest, PasswordChangeRequest
+from app.core.permissions import permissions_of, STAFF_ROLES
 
 
 router = APIRouter(
@@ -56,11 +62,53 @@ router = APIRouter(
 
 
 # --------------------------------------------------
+# LOGIN THROTTLING (failed attempts per email+IP and per IP)
+# --------------------------------------------------
+LOGIN_WINDOW = 15 * 60
+LOGIN_FAILURES_PER_ACCOUNT = 10
+LOGIN_FAILURES_PER_IP = 50
+
+
+def login_guard(request: Request, email: str):
+    identity = (rate_limit.client_ip(request), str(email).strip().lower())
+    rate_limit.check('login-account', identity, limit=LOGIN_FAILURES_PER_ACCOUNT, window=LOGIN_WINDOW)
+    rate_limit.check('login-ip', identity[0], limit=LOGIN_FAILURES_PER_IP, window=LOGIN_WINDOW)
+    return identity
+
+
+def login_failed(identity):
+    rate_limit.hit('login-account', identity, limit=LOGIN_FAILURES_PER_ACCOUNT, window=LOGIN_WINDOW)
+    rate_limit.hit('login-ip', identity[0], limit=LOGIN_FAILURES_PER_IP, window=LOGIN_WINDOW)
+
+
+STAFF_SIGN_IN_MESSAGE = "Staff accounts sign in with their username on the staff sign-in page."
+
+
+def refuse_staff_email_login(user):
+    # Called only after the password (or Google token) has been verified, so it reveals nothing
+    # to someone who does not already hold the credentials.
+    if user.role is not None and user.role.name in STAFF_ROLES:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=STAFF_SIGN_IN_MESSAGE)
+
+
+def session_user(user):
+    data = {
+        "id": str(user.id),
+        "full_name": user.full_name,
+        "email": user.email,
+        "role": user.role.name,
+    }
+    if user.role.name in STAFF_ROLES:
+        data.update(username=user.username, must_change_password=user.must_change_password,
+                    permissions=sorted(permissions_of(user)))
+    return data
+
+
+# --------------------------------------------------
 # HELPER: GENERATE AND SAVE TOKENS
 # --------------------------------------------------
 
 def create_user_tokens(db: Session, user: User):
-    access_token = create_access_token(str(user.id))
     refresh_token = generate_refresh_token()
 
     refresh_session = RefreshSession(
@@ -71,6 +119,8 @@ def create_user_tokens(db: Session, user: User):
 
     try:
         db.add(refresh_session)
+        db.flush()
+        access_token = create_access_token(user, session_id=refresh_session.id)
         db.commit()
     except Exception:
         db.rollback()
@@ -122,7 +172,6 @@ def refresh_access_token(
             detail="User account is unavailable"
         )
 
-    new_access_token = create_access_token(str(user.id))
     new_refresh_token = generate_refresh_token()
 
     session.revoked_at = now
@@ -135,6 +184,8 @@ def refresh_access_token(
 
     try:
         db.add(new_session)
+        db.flush()
+        new_access_token = create_access_token(user, session_id=new_session.id)
         db.commit()
     except Exception:
         db.rollback()
@@ -327,26 +378,26 @@ def verify_email(
 @router.post("/login")
 def login_user(
     user_data: UserLogin,
+    request: Request,
     db: Session = Depends(get_db)
 ):
+    identity = login_guard(request, user_data.email)
     user = db.query(User).filter(
         User.email == user_data.email
     ).first()
 
-    if not user or not user.hashed_password:
+    if not user or not user.hashed_password or not verify_password(
+        user_data.password,
+        user.hashed_password
+    ):
+        login_failed(identity)
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid email or password"
         )
 
-    if not verify_password(
-        user_data.password,
-        user.hashed_password
-    ):
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid email or password"
-        )
+    rate_limit.clear('login-account', identity)
+    refuse_staff_email_login(user)
 
     if not user.is_active:
         raise HTTPException(
@@ -364,12 +415,7 @@ def login_user(
 
     return {
         **tokens,
-        "user": {
-            "id": str(user.id),
-            "full_name": user.full_name,
-            "email": user.email,
-            "role": user.role.name
-        }
+        "user": session_user(user)
     }
 
 
@@ -379,29 +425,28 @@ def login_user(
 
 @router.post("/token")
 def login_for_access_token(
+    request: Request,
     form_data: OAuth2PasswordRequestForm = Depends(),
     db: Session = Depends(get_db)
 ):
+    identity = login_guard(request, form_data.username)
     user = db.query(User).filter(
         User.email == form_data.username
     ).first()
 
-    if not user or not user.hashed_password:
+    if not user or not user.hashed_password or not verify_password(
+        form_data.password,
+        user.hashed_password
+    ):
+        login_failed(identity)
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid email or password",
             headers={"WWW-Authenticate": "Bearer"}
         )
 
-    if not verify_password(
-        form_data.password,
-        user.hashed_password
-    ):
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid email or password",
-            headers={"WWW-Authenticate": "Bearer"}
-        )
+    rate_limit.clear('login-account', identity)
+    refuse_staff_email_login(user)
 
     if not user.is_active:
         raise HTTPException(
@@ -488,7 +533,8 @@ def forgot_password(
         User.email == request.email
     ).first()
 
-    if not user or not user.is_active:
+    # Staff passwords are reset by a super administrator (or the server-side recovery command).
+    if not user or not user.is_active or user.role.name in STAFF_ROLES:
         return generic_response
 
     try:
@@ -603,6 +649,7 @@ def google_login(
     ).first()
 
     if user:
+        refuse_staff_email_login(user)
         if not user.is_active:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
@@ -614,6 +661,7 @@ def google_login(
         ).first()
 
         if user:
+            refuse_staff_email_login(user)
             if not user.is_active:
                 raise HTTPException(
                     status_code=status.HTTP_403_FORBIDDEN,
@@ -671,10 +719,57 @@ def google_login(
 
     return {
         **tokens,
-        "user": {
-            "id": str(user.id),
-            "full_name": user.full_name,
-            "email": user.email,
-            "role": user.role.name
-        }
+        "user": session_user(user)
     }
+
+# --------------------------------------------------
+# STAFF USERNAME LOGIN (faculty, administrators, super administrators)
+# --------------------------------------------------
+
+@router.post("/staff/login")
+def staff_login(payload: StaffLoginRequest, request: Request, db: Session = Depends(get_db)):
+    username = payload.username.strip().lower()
+    identity = login_guard(request, "staff:" + username)
+    user = db.query(User).filter(User.username == username).first()
+    valid = bool(user is not None and user.hashed_password and user.role is not None
+                 and user.role.name in STAFF_ROLES and verify_password(payload.password, user.hashed_password))
+    if not valid:
+        login_failed(identity)
+        staff_target = user is not None and user.role is not None and user.role.name in STAFF_ROLES
+        audit.record(db, None, "staff.login_failed", subject_user_id=user.id if staff_target else None,
+                     username=username[:50])
+        db.commit()
+        # Same message for unknown usernames, wrong passwords and non-staff accounts.
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid username or password")
+    rate_limit.clear('login-account', identity)
+    if not user.is_active:
+        audit.record(db, user, "staff.login_refused_inactive", subject_user_id=user.id)
+        db.commit()
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Account is inactive")
+    user.last_login_at = datetime.now(timezone.utc)
+    audit.record(db, user, "staff.login", subject_user_id=user.id,
+                 must_change_password=True if user.must_change_password else None)
+    db.commit()
+    tokens = create_user_tokens(db, user)
+    return {**tokens, "user": session_user(user)}
+
+
+@router.post("/staff/change-password")
+def staff_change_password(payload: PasswordChangeRequest, request: Request,
+                          current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    if current_user.role is None or current_user.role.name not in STAFF_ROLES:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Staff accounts only")
+    identity = login_guard(request, "staff-change:" + str(current_user.id))
+    try:
+        staff_accounts.change_own_password(db, user=current_user, current=payload.current_password,
+                                           new=payload.new_password)
+    except staff_accounts.StaffAccountError as error:
+        db.rollback()
+        if "current password" in str(error):
+            login_failed(identity)
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(error)) from None
+    db.commit()
+    db.refresh(current_user)
+    # Every session was revoked; issue a fresh one for this device.
+    tokens = create_user_tokens(db, current_user)
+    return {**tokens, "user": session_user(current_user)}

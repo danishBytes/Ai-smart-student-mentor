@@ -20,6 +20,11 @@ venv/
 # Next.js
 node_modules/
 .next/
+.next-browser/
+.next-build/
+.npm-cache/
+test-results/
+playwright-report/
 out/
 
 # Build files
@@ -40,3 +45,22 @@ frontend/.env.*
 
 # Vercel
 .vercel/
+db-backups/
+
+# Uploaded academic evidence (never commit learner documents)
+backend/var/
+
+# Local verification artifacts can contain synthetic sessions or private record snapshots.
+docs/completion-evidence/
+docs/primary-integrity-*.json
+backend/docs/evaluations/
+frontend/test-results*/
+frontend/.next-*/
+frontend/frontend.txt
+frontend/tsconfig.verification.json
+docs/ui-verification/
+docs/*tests-*.txt
+docs/*verification*.txt
+docs/frontend-lint-*.txt
+
+frontend/tsconfig.verify*.json

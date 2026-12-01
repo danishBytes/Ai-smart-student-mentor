@@ -3,11 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { logout, watchSession } from "@/lib/auth";
 import { BookOpenCheck, Menu, X } from "lucide-react";
 
 interface User {
   full_name: string;
-  email?: string;
+  email?: string | null;
+  username?: string | null;
   role?: string;
 }
 
@@ -35,18 +37,7 @@ export default function Navbar() {
   const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const storedUser =
-      sessionStorage.getItem("user") || localStorage.getItem("user");
-
-    if (storedUser) {
-      try {
-        // Browser storage is only available after hydration.
-        // eslint-disable-next-line react-hooks/set-state-in-effect
-        setUser(JSON.parse(storedUser));
-      } catch {
-        console.error("Unable to read user information");
-      }
-    }
+    const unsubscribe = watchSession(session => setUser(session?.user ?? null));
 
     const handleClickOutside = (event: MouseEvent) => {
       if (
@@ -60,6 +51,7 @@ export default function Navbar() {
     document.addEventListener("mousedown", handleClickOutside);
 
     return () => {
+      unsubscribe();
       document.removeEventListener("mousedown", handleClickOutside);
     };
   }, []);
@@ -113,8 +105,7 @@ export default function Navbar() {
 
   const getDashboardLink = () => {
     const role = user?.role?.toLowerCase();
-    if (role === "super_admin") return "/super-admin/dashboard";
-    if (role === "admin") return "/admin/dashboard";
+    if (["super_admin", "admin", "faculty"].includes(role ?? "")) return "/admin";
     return "/dashboard";
   };
 
@@ -131,12 +122,8 @@ export default function Navbar() {
     );
   };
 
-  const handleLogout = () => {
-    sessionStorage.removeItem("access_token");
-    sessionStorage.removeItem("user");
-    localStorage.removeItem("access_token");
-    localStorage.removeItem("user");
-
+  const handleLogout = async () => {
+    await logout();
     setUser(null);
     setMenuOpen(false);
     setMobileOpen(false);
@@ -152,19 +139,19 @@ export default function Navbar() {
       <nav className="mx-auto flex h-[76px] max-w-7xl items-center justify-between px-5 lg:px-10">
         {/* Brand */}
         <Link href="/" className="group flex items-center gap-2.5" aria-label="Trialshopy home">
-          <div className="flex h-10 w-10 items-center justify-center rounded-[14px] bg-[#6f4a92] text-white shadow-[0_8px_18px_-9px_rgba(79,48,107,.7)] transition group-hover:rotate-[-4deg] group-hover:scale-105">
+          <div className="flex h-10 w-10 items-center justify-center rounded-[14px] bg-[#5b3cc4] text-white shadow-[0_8px_18px_-9px_rgba(70,40,159,.7)] transition group-hover:rotate-[-4deg] group-hover:scale-105">
             <BookOpenCheck size={20} strokeWidth={1.8} />
           </div>
-          <span className="text-[19px] font-semibold tracking-[-.055em] text-[#30283a]">
-            Trial<span className="text-[#79569e]">shopy</span>
-            <small className="mt-[-1px] block text-[9px] font-medium uppercase tracking-[.19em] text-[#8c8492]">Student mentorship</small>
+          <span className="text-[19px] font-semibold tracking-[-.055em] text-[#1b2232]">
+            Trial<span className="text-[#5b3cc4]">shopy</span>
+            <small className="mt-[-1px] block text-[9px] font-medium uppercase tracking-[.19em] text-[#5b6578]">Student mentorship</small>
           </span>
         </Link>
 
         {/* Desktop Navigation */}
         <div className="hidden items-center gap-7 xl:flex">
           {navLinks.map((link) => (
-            <Link key={link.href} href={link.href} className="text-[13px] font-semibold text-slate-600 transition hover:text-violet-700">
+            <Link key={link.href} href={link.href} className="text-[13px] font-semibold text-slate-600 transition hover:text-[#5b3cc4]">
               {link.label}
             </Link>
           ))}
@@ -178,7 +165,7 @@ export default function Navbar() {
                 onClick={() => setMenuOpen(!menuOpen)}
                 className="flex items-center gap-2 rounded-full border border-violet-100 p-1.5 pr-3 transition hover:bg-violet-50"
               >
-                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-violet-100 text-sm font-bold text-violet-800">
+                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-violet-100 text-sm font-bold text-[#46289f]">
                   {getInitials(user.full_name)}
                 </div>
                 <span className="max-w-28 truncate text-sm font-semibold text-slate-700">
@@ -190,12 +177,12 @@ export default function Navbar() {
                 <div className="absolute right-0 mt-3 w-64 rounded-2xl border border-slate-100 bg-white p-2 shadow-2xl shadow-slate-900/10">
                   <div className="border-b border-slate-100 px-3 py-3">
                     <p className="truncate text-sm font-bold text-slate-900">{user.full_name}</p>
-                    <p className="mt-1 truncate text-xs text-slate-500">{user.email}</p>
+                    <p className="mt-1 truncate text-xs text-slate-500">{user.email ?? (user.username ? "@" + user.username : "")}</p>
                   </div>
                   <Link
                     href={getDashboardLink()}
                     onClick={() => setMenuOpen(false)}
-                    className="mt-2 block rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-700 hover:bg-violet-50 hover:text-violet-700"
+                    className="mt-2 block rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-700 hover:bg-violet-50 hover:text-[#5b3cc4]"
                   >
                     My Dashboard
                   </Link>
@@ -210,12 +197,12 @@ export default function Navbar() {
             </div>
           ) : (
             <>
-              <Link href="/login" className="text-sm font-semibold text-slate-700 hover:text-violet-700">
+              <Link href="/login" className="text-sm font-semibold text-slate-700 hover:text-[#5b3cc4]">
                 Login
               </Link>
               <Link
                 href="/register"
-                className="rounded-full bg-violet-700 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-violet-600/20 transition hover:-translate-y-0.5 hover:bg-violet-800"
+                className="rounded-full bg-[#5b3cc4] px-6 py-3 text-sm font-bold text-white shadow-lg shadow-violet-600/20 transition hover:-translate-y-0.5 hover:bg-[#46289f]"
               >
                 Get Started
               </Link>
@@ -226,7 +213,7 @@ export default function Navbar() {
         {/* Mobile Menu Button */}
         <button
           onClick={() => setMobileOpen(!mobileOpen)}
-          className="rounded-xl border border-[#e7e1eb] p-2.5 text-[#574a63] transition hover:bg-[#f7f3fa] xl:hidden"
+          className="rounded-xl border border-[#e3e7ef] p-2.5 text-[#344054] transition hover:bg-[#f7f5fe] xl:hidden"
           aria-label="Toggle navigation"
           aria-expanded={mobileOpen}
         >
@@ -236,14 +223,14 @@ export default function Navbar() {
 
       {/* Mobile Navigation */}
       {mobileOpen && (
-        <div className="border-t border-[#eee8f2] bg-white px-5 py-5 shadow-xl xl:hidden">
+        <div className="border-t border-[#e3e7ef] bg-white px-5 py-5 shadow-xl xl:hidden">
           <div className="flex flex-col gap-1">
             {navLinks.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
                 onClick={() => setMobileOpen(false)}
-                className="rounded-xl px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-violet-50 hover:text-violet-700"
+                className="rounded-xl px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-violet-50 hover:text-[#5b3cc4]"
               >
                 {link.label}
               </Link>
@@ -256,7 +243,7 @@ export default function Navbar() {
                 <Link
                   href={getDashboardLink()}
                   onClick={() => setMobileOpen(false)}
-                  className="block rounded-xl bg-violet-700 px-4 py-3 text-center text-sm font-bold text-white"
+                  className="block rounded-xl bg-[#5b3cc4] px-4 py-3 text-center text-sm font-bold text-white"
                 >
                   My Dashboard
                 </Link>
@@ -272,7 +259,7 @@ export default function Navbar() {
                 <Link href="/login" className="flex-1 rounded-xl border border-slate-200 px-4 py-3 text-center text-sm font-bold">
                   Login
                 </Link>
-                <Link href="/register" className="flex-1 rounded-xl bg-violet-700 px-4 py-3 text-center text-sm font-bold text-white">
+                <Link href="/register" className="flex-1 rounded-xl bg-[#5b3cc4] px-4 py-3 text-center text-sm font-bold text-white">
                   Get Started
                 </Link>
               </div>

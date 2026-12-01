@@ -1,10 +1,12 @@
-﻿"use client";
+"use client";
 
 import { useState, FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { apiRequest } from "@/lib/api";
-import { GoogleLogin } from "@react-oauth/google";
+import { homeFor, saveSession, type LoginResponse } from "@/lib/auth";
+import { GoogleSignInButton as GoogleLogin } from "@/components/GoogleSignInButton";
+import { CheckCircle2 } from "lucide-react";
 import "./../auth.css";
 
 interface RegisterResponse {
@@ -13,17 +15,6 @@ interface RegisterResponse {
   is_verified: boolean;
 }
 
-interface LoginResponse {
-  access_token: string;
-  refresh_token: string;
-  token_type: string;
-  user: {
-    id: string;
-    full_name: string;
-    email: string;
-    role?: string;
-  };
-}
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -138,12 +129,10 @@ export default function RegisterPage() {
         }
       );
 
-      // Save tokens to sessionStorage
-      sessionStorage.setItem("access_token", data.access_token);
-      sessionStorage.setItem("user", JSON.stringify(data.user));
+      saveSession(data);
 
       // Redirect to Home page
-      router.push("/");
+      router.replace(homeFor(data.user));
     } catch (error) {
       setMessage(
         error instanceof Error
@@ -161,7 +150,7 @@ export default function RegisterPage() {
         <section className="auth-welcome">
           <div className="auth-welcome-content">
             <div className="auth-brand">
-              <div className="brand-mark">T</div>
+              <div className="brand-mark" aria-hidden="true">T</div>
               <span className="brand-name">Trialshopy</span>
             </div>
 
@@ -171,6 +160,11 @@ export default function RegisterPage() {
               Your journey towards smarter learning
               and a brighter future starts with us.
             </p>
+            <ul className="auth-points">
+              <li><CheckCircle2 size={18} aria-hidden="true" /> College and university students</li>
+              <li><CheckCircle2 size={18} aria-hidden="true" /> School students and young learners</li>
+              <li><CheckCircle2 size={18} aria-hidden="true" /> Independent learners, no academic details needed</li>
+            </ul>
           </div>
         </section>
 
@@ -203,7 +197,7 @@ export default function RegisterPage() {
                   </svg>
                 </div>
 
-                <h2 style={{ fontSize: "24px", marginBottom: "10px" }}>
+                <h2 style={{ fontSize: "1.5rem", marginBottom: "10px" }}>
                   Redirecting...
                 </h2>
 
@@ -216,11 +210,11 @@ export default function RegisterPage() {
                 <h2>Register</h2>
 
                 <p className="auth-subtitle">
-                  Create your account and start your journey.
+                  Create your account and start your journey. Next, you&apos;ll tell us whether you&apos;re at college, at school or learning on your own.
                 </p>
 
                 <div className="auth-field">
-                  <label htmlFor="fullName">Username</label>
+                  <label htmlFor="fullName">Full name</label>
                   <input
                     id="fullName"
                     type="text"
@@ -322,22 +316,7 @@ export default function RegisterPage() {
                 )}
 
                 {/* ================= GOOGLE SIGN UP CUSTOM BUTTON ================= */}
-                <div
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "12px",
-                    margin: "22px 0",
-                    color: "#817791",
-                    fontSize: "12px",
-                    fontWeight: 600,
-                    letterSpacing: "0.5px"
-                  }}
-                >
-                  <span style={{ flex: 1, height: "1px", background: "#2D2440" }} />
-                  OR SIGN UP WITH
-                  <span style={{ flex: 1, height: "1px", background: "#2D2440" }} />
-                </div>
+                <div className="auth-divider">Or sign up with</div>
 
                 <div style={{ display: "flex", justifyContent: "center", width: "100%" }}>
                   <GoogleLogin
@@ -372,4 +351,3 @@ export default function RegisterPage() {
     </main>
   );
 }
-

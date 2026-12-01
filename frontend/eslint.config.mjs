@@ -9,10 +9,14 @@ const eslintConfig = defineConfig([
   globalIgnores([
     // Default ignores of eslint-config-next:
     ".next/**",
+    // Isolated build output directories (NEXT_DIST_DIR=.next-<name>).
+    ".next-*/**",
+    "test-results/**",
     "out/**",
     "build/**",
     "next-env.d.ts",
   ]),
+  { files: ['e2e/**/*.cjs', 'playwright.config.cjs', 'playwright.mentor-live.config.cjs', 'inspect-browser.cjs'], rules: { '@typescript-eslint/no-require-imports': 'off' } },
 ]);
 
 export default eslintConfig;

@@ -1,23 +1,13 @@
-﻿"use client";
+"use client";
 
-import { useState, useEffect, FormEvent, Suspense } from "react";
+import { useState, FormEvent, Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { apiRequest } from "@/lib/api";
-import { GoogleLogin } from "@react-oauth/google";
+import { homeFor, saveSession, type LoginResponse } from "@/lib/auth";
+import { GoogleSignInButton as GoogleLogin } from "@/components/GoogleSignInButton";
 import "./../auth.css";
 
-interface LoginResponse {
-  access_token: string;
-  refresh_token: string;
-  token_type: string;
-  user: {
-    id: string;
-    full_name: string;
-    email: string;
-    role?: string;
-  };
-}
 
 function LoginForm() {
   const router = useRouter();
@@ -30,16 +20,7 @@ function LoginForm() {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [success, setSuccess] = useState(false);
-
-  useEffect(() => {
-    if (searchParams.get("verified") === "true") {
-      setSuccess(true);
-      setMessage("Email verified successfully! You can now login.");
-    } else if (searchParams.get("registered") === "true") {
-      setSuccess(true);
-      setMessage("Account created! Please verify your email before logging in.");
-    }
-  }, [searchParams]);
+  const notice = searchParams.get("verified") === "true" ? "Email verified successfully! You can now login." : searchParams.get("registered") === "true" ? "Account created! Please verify your email before logging in." : "";
 
   async function handleLogin(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -74,19 +55,10 @@ function LoginForm() {
         }
       );
 
-      // Clear previous session from both storage locations
-      localStorage.removeItem("access_token");
-      localStorage.removeItem("user");
-      sessionStorage.removeItem("access_token");
-      sessionStorage.removeItem("user");
+      saveSession(data, rememberMe);
 
-      const storage = rememberMe ? localStorage : sessionStorage;
-
-      storage.setItem("access_token", data.access_token);
-      storage.setItem("user", JSON.stringify(data.user));
-
-      // Redirect all users to the Home page
-      router.push("/");
+      // The dashboard gate checks the profile before rendering student content.
+      router.replace(homeFor(data.user));
 
     } catch (error) {
       setMessage(
@@ -113,17 +85,9 @@ function LoginForm() {
         }
       );
 
-      localStorage.removeItem("access_token");
-      localStorage.removeItem("user");
-      sessionStorage.removeItem("access_token");
-      sessionStorage.removeItem("user");
+      saveSession(data, rememberMe);
 
-      const storage = rememberMe ? localStorage : sessionStorage;
-
-      storage.setItem("access_token", data.access_token);
-      storage.setItem("user", JSON.stringify(data.user));
-
-      router.push("/");
+      router.replace(homeFor(data.user));
     } catch (error) {
       setMessage(
         error instanceof Error
@@ -196,14 +160,14 @@ function LoginForm() {
             type="checkbox"
             checked={rememberMe}
             onChange={(e) => setRememberMe(e.target.checked)}
-            className="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 bg-transparent"
+            className="h-4 w-4 accent-[#A78BFA]"
           />
-          <span className="text-sm text-slate-300">Remember me</span>
+          <span className="text-sm text-[#B5ABC7]">Remember me</span>
         </label>
 
         <Link
           href="/forgot-password"
-          className="text-sm text-[#A78BFA] hover:text-white transition-colors"
+          className="auth-link text-sm"
         >
           Forgot password?
         </Link>
@@ -214,22 +178,7 @@ function LoginForm() {
       </button>
 
       {/* ================= GOOGLE LOGIN CUSTOM BUTTON ================= */}
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          gap: "12px",
-          margin: "22px 0",
-          color: "#817791",
-          fontSize: "12px",
-          fontWeight: 600,
-          letterSpacing: "0.5px"
-        }}
-      >
-        <span style={{ flex: 1, height: "1px", background: "#2D2440" }} />
-        OR CONTINUE WITH
-        <span style={{ flex: 1, height: "1px", background: "#2D2440" }} />
-      </div>
+      <div className="auth-divider">Or continue with</div>
 
       <div style={{ display: "flex", justifyContent: "center", width: "100%" }}>
         <GoogleLogin
@@ -251,13 +200,13 @@ function LoginForm() {
                     width={320}
                   /></div>
 
-      {message && (
+      {(message || notice) && (
         <p
           role="alert"
-          className={`auth-message ${success ? "success" : ""}`}
+          className={`auth-message ${(success || (!message && notice)) ? "success" : ""}`}
           style={{ marginTop: "12px" }}
         >
-          {message}
+          {message || notice}
         </p>
       )}
 
@@ -265,6 +214,8 @@ function LoginForm() {
         Don&apos;t have an account?
         <br />
         <Link href="/register">Create Account</Link>
+        <br />
+        <span className="text-xs">Faculty or administrator? <Link href="/staff/login">Administration Login</Link></span>
       </div>
     </form>
   );
@@ -277,7 +228,7 @@ export default function LoginPage() {
         <section className="auth-welcome">
           <div className="auth-welcome-content">
             <div className="auth-brand">
-              <div className="brand-mark">T</div>
+              <div className="brand-mark" aria-hidden="true">T</div>
               <span className="brand-name">Trialshopy</span>
             </div>
 
@@ -316,4 +267,3 @@ export default function LoginPage() {
     </main>
   );
 }
-

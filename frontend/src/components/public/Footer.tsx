@@ -7,7 +7,7 @@ const footerLinks = {
     { label: "About Us", href: "/about" },
     { label: "Our Services", href: "/services" },
     { label: "How It Works", href: "/how-it-works" },
-    { label: "Student Stories", href: "/success-stories" },
+    { label: "Administration Login", href: "/staff/login" },
   ],
   Resources: [
     { label: "Learning Resources", href: "/resources" },
@@ -30,13 +30,13 @@ export default function Footer() {
     setCurrentYear(new Date().getFullYear());
   }, []);
   return (
-    <footer className="bg-[#21192b] text-white">
+    <footer className="bg-[#16132e] text-white">
       <div className="mx-auto max-w-7xl px-6 pb-12 pt-16 lg:px-8">
         <div className="grid gap-12 border-b border-white/10 pb-12 md:grid-cols-2 lg:grid-cols-5">
           {/* Brand */}
           <div className="lg:col-span-2">
             <Link href="/" className="inline-flex items-center gap-2">
-              <div className="flex h-10 w-10 items-center justify-center rounded-[14px] bg-[#79569e] font-serif text-xl text-white">
+              <div className="flex h-10 w-10 items-center justify-center rounded-[14px] bg-[#5b3cc4] font-serif text-xl text-white">
                 t
               </div>
 
@@ -53,7 +53,7 @@ export default function Footer() {
 
             <Link
               href="/register"
-              className="mt-6 inline-flex rounded-full bg-violet-600 px-6 py-3 text-sm font-bold text-white transition hover:bg-violet-500"
+              className="mt-6 inline-flex rounded-full bg-[#5b3cc4] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#6a4bd0]"
             >
               Start Your Journey
             </Link>

@@ -1,24 +1,46 @@
-* {
-  box-sizing: border-box;
-}
-
-html, body {
-  margin: 0;
-  padding: 0;
-  min-height: 100%;
-}
+/*
+ * Sign-in and registration pages: the original Trialshopy dark design (purple welcome panel with
+ * the angled edge, dark form panel, underline inputs, pill button), restored at the owner's request.
+ *
+ * Every rule is scoped under .auth-page. The earlier version of this file also styled `*`,
+ * `html, body` and a global `.brand-mark`; because Next.js keeps CSS loaded after client-side
+ * navigation, those rules leaked into the student and staff workspaces (the sidebar logo bug).
+ */
 
 .auth-page {
+  --auth-bg: #100B1D;
+  --auth-deep: #080611;
+  --auth-accent: #A78BFA;
+  --auth-text: #FFFFFF;
+  --auth-soft: #E9E3F5;
+  --auth-muted: #AFA5C3;
+  --auth-faint: #817791;
+  --auth-line: #625675;
+  --auth-error: #FDA4AF;
+  --auth-success: #86EFAC;
+  --auth-panel: linear-gradient(135deg, #7C3AED, #5420A8 65%, #32116F);
   width: 100%;
   min-height: 100vh;
   min-height: 100svh;
-  background: #080611;
-  color: #fff;
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--auth-deep);
+  color: var(--auth-text);
+  font-family: var(--font-sans, Arial, Helvetica, sans-serif);
   overflow: hidden;
 }
 
-.auth-layout {
+.auth-page *,
+.auth-page *::before,
+.auth-page *::after {
+  box-sizing: border-box;
+}
+
+/* Staff sign-in keeps the same layout with a cooler indigo panel, so the two are never confused. */
+.auth-page.staff-auth {
+  --auth-accent: #93C5FD;
+  --auth-panel: linear-gradient(135deg, #1E3A8A, #312E81 60%, #1E1B4B);
+}
+
+.auth-page .auth-layout {
   width: 100%;
   min-height: 100vh;
   min-height: 100svh;
@@ -26,12 +48,12 @@ html, body {
   display: grid;
   grid-template-columns: 1fr 1fr;
   overflow: hidden;
-  background: #100B1D;
+  background: var(--auth-bg);
 }
 
 /* WELCOME PANEL */
 
-.auth-welcome {
+.auth-page .auth-welcome {
   position: relative;
   min-width: 0;
   min-height: 100%;
@@ -40,98 +62,99 @@ html, body {
   padding: clamp(35px, 7vw, 100px);
   overflow: hidden;
   isolation: isolate;
-  background: linear-gradient(135deg, #7C3AED, #5420A8 65%, #32116F);
+  background: var(--auth-panel);
 }
 
-.register-layout .auth-welcome {
+.auth-page .register-layout .auth-welcome {
   order: 1;
   justify-content: flex-start;
   clip-path: polygon(0 0, 100% 0, 76% 100%, 0 100%);
-  animation: registerReveal 1s cubic-bezier(.65,0,.35,1) both;
+  animation: authRegisterReveal 1s cubic-bezier(.65, 0, .35, 1) both;
 }
 
-.login-layout .auth-welcome {
+.auth-page .login-layout .auth-welcome {
   order: 2;
   justify-content: flex-end;
   clip-path: polygon(24% 0, 100% 0, 100% 100%, 0 100%);
-  animation: loginReveal 1s cubic-bezier(.65,0,.35,1) both;
+  animation: authLoginReveal 1s cubic-bezier(.65, 0, .35, 1) both;
 }
 
-/* BACKGROUND EFFECTS */
-
-.auth-welcome::before,
-.auth-welcome::after {
+.auth-page .auth-welcome::before,
+.auth-page .auth-welcome::after {
   content: "";
   position: absolute;
-  border: 1px solid rgba(255,255,255,.13);
+  border: 1px solid rgba(255, 255, 255, .13);
   border-radius: 50%;
   pointer-events: none;
   z-index: -1;
 }
 
-.auth-welcome::before {
+.auth-page .auth-welcome::before {
   width: 500px;
   height: 500px;
   top: -220px;
   left: -180px;
 }
 
-.auth-welcome::after {
+.auth-page .auth-welcome::after {
   width: 650px;
   height: 650px;
   bottom: -430px;
   right: -220px;
 }
 
-/* WELCOME CONTENT */
-
-.auth-welcome-content {
+.auth-page .auth-welcome-content {
   position: relative;
   z-index: 3;
   width: 100%;
   max-width: 440px;
-  animation: contentEnter 1s ease both;
+  animation: authContentEnter 1s ease both;
 }
 
-.register-layout .auth-welcome-content {
+.auth-page .register-layout .auth-welcome-content {
   margin-right: 10%;
 }
 
-.login-layout .auth-welcome-content {
+.auth-page .login-layout .auth-welcome-content {
   margin-left: 10%;
 }
 
-/* BRAND */
-
-.auth-brand {
+.auth-page .auth-brand {
   display: flex;
   align-items: center;
   gap: 15px;
   margin-bottom: clamp(50px, 9vh, 95px);
+  color: inherit;
+  text-decoration: none;
 }
 
-.brand-mark {
+.auth-page .brand-mark {
   width: 58px;
   height: 58px;
   flex-shrink: 0;
   border-radius: 17px;
   display: grid;
   place-items: center;
-  background: #fff;
+  /* globals.css gives every .brand-mark an !important gradient; the original sign-in design uses a white tile. */
+  background: #fff !important;
   color: #6955E8;
   font-size: 32px;
   font-weight: 900;
-  box-shadow: 0 8px 25px rgba(0,0,0,.2);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, .2);
 }
 
-.brand-name {
+.auth-page.staff-auth .brand-mark {
+  color: #1E3A8A;
+}
+
+.auth-page .brand-name {
   font-size: clamp(25px, 3vw, 34px);
   font-weight: 800;
   letter-spacing: .5px;
   white-space: nowrap;
 }
 
-.auth-welcome h1 {
+.auth-page .auth-welcome h1 {
   font-size: clamp(36px, 4vw, 56px);
   font-weight: 800;
   line-height: 1.15;
@@ -140,7 +163,7 @@ html, body {
   overflow-wrap: break-word;
 }
 
-.auth-welcome p {
+.auth-page .auth-welcome p {
   max-width: 390px;
   font-size: clamp(15px, 1.3vw, 18px);
   line-height: 1.9;
@@ -148,61 +171,104 @@ html, body {
   margin: 0;
 }
 
+.auth-page.staff-auth .auth-welcome p {
+  color: #DBEAFE;
+}
+
+.auth-page .auth-points {
+  list-style: none;
+  margin: 28px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+  font-size: 15px;
+  color: #F5F3FF;
+}
+
+.auth-page .auth-points li {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  line-height: 1.5;
+}
+
+.auth-page .auth-points svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
 /* FORM PANEL */
 
-.auth-form-panel {
+.auth-page .auth-form-panel {
   order: 2;
   min-width: 0;
   min-height: 100%;
-  background: #100B1D;
+  background: var(--auth-bg);
   display: flex;
   justify-content: center;
   align-items: center;
   padding: clamp(30px, 6vw, 90px);
 }
 
-.login-layout .auth-form-panel {
+.auth-page .login-layout .auth-form-panel {
   order: 1;
 }
 
-.auth-form {
+.auth-page .auth-form {
   width: 100%;
   max-width: 420px;
-  animation: formEnter .9s ease both;
+  animation: authFormEnter .9s ease both;
 }
 
-.auth-form h2 {
+.auth-page .auth-form h2 {
   font-size: clamp(32px, 3vw, 42px);
   font-weight: 800;
   margin: 0 0 12px;
 }
 
-.auth-subtitle {
-  color: #AFA5C3;
+.auth-page .auth-subtitle {
+  color: var(--auth-muted);
   font-size: 15px;
   line-height: 1.7;
   margin: 0 0 42px;
 }
 
-.auth-field {
+.auth-page .auth-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 18px;
+  padding: 5px 12px;
+  border: 1px solid rgba(255, 255, 255, .18);
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--auth-accent);
+}
+
+.auth-page .auth-field {
   margin-bottom: 26px;
 }
 
-.auth-field label {
+.auth-page .auth-field label {
   display: block;
-  color: #E9E3F5;
+  color: var(--auth-soft);
   font-size: 14px;
   font-weight: 600;
   margin-bottom: 12px;
 }
 
-.auth-field input {
+.auth-page .auth-field input,
+.auth-page .auth-field select {
   width: 100%;
   height: 48px;
   background: transparent;
   border: none;
-  border-bottom: 1px solid #625675;
-  color: #fff;
+  border-bottom: 1px solid var(--auth-line);
+  border-radius: 0;
+  color: var(--auth-text);
   font-size: 15px;
   padding: 10px 2px;
   outline: none;
@@ -210,30 +276,43 @@ html, body {
   transition: border-color .3s, box-shadow .3s;
 }
 
-.auth-field input:focus {
-  border-color: #A78BFA;
-  box-shadow: 0 2px 0 rgba(167,139,250,.2);
+.auth-page .auth-field select option {
+  background: var(--auth-bg);
+  color: var(--auth-text);
 }
 
-.auth-field input::placeholder {
-  color: #817791;
+.auth-page .auth-field input:focus,
+.auth-page .auth-field select:focus {
+  border-color: var(--auth-accent);
+  box-shadow: 0 2px 0 rgba(167, 139, 250, .25);
 }
 
-/* ========================================================
-   FIX: HIDE BROWSER'S NATIVE PASSWORD REVEAL BUTTON
-   ======================================================== */
-/* Hide for Edge */
-.auth-field input::-ms-reveal,
-.auth-field input::-ms-clear {
+.auth-page .auth-field input[aria-invalid="true"] {
+  border-color: var(--auth-error);
+}
+
+.auth-page .auth-field input::placeholder {
+  color: var(--auth-faint);
+}
+
+.auth-page .auth-hint {
+  margin: 8px 0 0;
+  color: var(--auth-faint);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+/* Hide browser-native password reveal buttons so only the custom toggle shows. */
+.auth-page .auth-field input::-ms-reveal,
+.auth-page .auth-field input::-ms-clear {
   display: none !important;
   width: 0 !important;
   height: 0 !important;
 }
 
-/* Hide for Chrome / Safari / newer browsers */
-.auth-field input::-webkit-credentials-auto-fill-button,
-.auth-field input::-webkit-strong-password-auto-fill-button,
-.auth-field input::-webkit-contacts-auto-fill-button {
+.auth-page .auth-field input::-webkit-credentials-auto-fill-button,
+.auth-page .auth-field input::-webkit-strong-password-auto-fill-button,
+.auth-page .auth-field input::-webkit-contacts-auto-fill-button {
   visibility: hidden;
   display: none !important;
   pointer-events: none;
@@ -241,76 +320,114 @@ html, body {
   right: 0;
 }
 
-/* Hide the password reveal icon (some Chromium versions) */
-.auth-field input[type="password"]::-webkit-textfield-decoration-container {
-  visibility: hidden;
-}
-.auth-field input[type="password"]::-webkit-reveal-button {
-  display: none !important;
-}
-/* ======================================================== */
-
-.password-wrap {
+.auth-page .password-wrap {
   position: relative;
 }
 
-.password-wrap input {
+.auth-page .password-wrap input {
   padding-right: 40px;
 }
 
-/* UPDATED: Ensure only one custom eye icon shows */
-.password-toggle {
+.auth-page .password-toggle {
   position: absolute;
   right: 0;
   top: 50%;
   transform: translateY(-50%);
   background: transparent;
   border: none;
-  color: #A78BFA;
+  color: var(--auth-accent);
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 4px;
-  transition: color 0.2s;
+  transition: color .2s;
   z-index: 10;
 }
 
-.password-toggle:hover {
+.auth-page .password-toggle:hover {
   color: #fff;
 }
 
 /* BUTTON */
 
-.auth-button {
+.auth-page .auth-button {
   width: 100%;
   min-height: 54px;
   margin-top: 12px;
-  border: 1px solid #A78BFA;
+  border: 1px solid var(--auth-accent);
   border-radius: 35px;
   background: linear-gradient(100deg, #7C3AED, #5420A8);
   color: #fff;
   font-size: 16px;
   font-weight: 700;
   cursor: pointer;
-  box-shadow: 0 8px 25px rgba(124,58,237,.25);
+  box-shadow: 0 8px 25px rgba(124, 58, 237, .25);
   transition: transform .3s, box-shadow .3s;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
 }
 
-.auth-button:hover {
+.auth-page.staff-auth .auth-button {
+  background: linear-gradient(100deg, #2563EB, #3730A3);
+  box-shadow: 0 8px 25px rgba(37, 99, 235, .25);
+}
+
+.auth-page .auth-button:hover {
   transform: translateY(-3px);
-  box-shadow: 0 12px 30px rgba(124,58,237,.45);
+  box-shadow: 0 12px 30px rgba(124, 58, 237, .45);
 }
 
-.auth-button:disabled {
+.auth-page .auth-button:disabled {
   opacity: .6;
   cursor: not-allowed;
   transform: none;
 }
 
-/* LOGIN / REGISTER LINK */
+.auth-page :is(a, button, input, select):focus-visible {
+  outline: 2px solid var(--auth-accent);
+  outline-offset: 3px;
+}
 
-.auth-switch {
+/* DIVIDER, LINKS AND SWITCH */
+
+.auth-page .auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 22px 0;
+  color: var(--auth-faint);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .5px;
+  text-transform: uppercase;
+}
+
+.auth-page .auth-divider::before,
+.auth-page .auth-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: #2D2440;
+}
+
+.auth-page .auth-link,
+.auth-page .auth-switch a {
+  color: var(--auth-accent);
+  font-weight: 700;
+  text-decoration: none;
+  transition: color .2s;
+}
+
+.auth-page .auth-link:hover,
+.auth-page .auth-switch a:hover {
+  color: #fff;
+  text-decoration: underline;
+}
+
+.auth-page .auth-switch {
   margin-top: 30px;
   text-align: center;
   color: #B5ABC7;
@@ -318,50 +435,51 @@ html, body {
   line-height: 1.8;
 }
 
-.auth-switch a {
-  color: #A78BFA;
-  font-weight: 700;
-  text-decoration: none;
-  transition: color .2s;
-}
-
-.auth-switch a:hover {
-  color: #fff;
-  text-decoration: underline;
-}
-
-/* API RESPONSE MESSAGE */
-
-.auth-message {
+.auth-page .auth-message {
   margin-top: 18px;
   font-size: 13px;
   line-height: 1.6;
-  color: #FDA4AF;
+  color: var(--auth-error);
   overflow-wrap: anywhere;
 }
 
-.auth-message.success {
-  color: #86EFAC;
+.auth-page .auth-message.success {
+  color: var(--auth-success);
+}
+
+.auth-page .auth-note {
+  margin-top: 18px;
+  padding: 14px 16px;
+  border: 1px solid rgba(255, 255, 255, .12);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, .04);
+  color: var(--auth-muted);
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+
+.auth-page .auth-note strong {
+  color: var(--auth-soft);
 }
 
 /* ANIMATIONS */
 
-@keyframes contentEnter {
+@keyframes authContentEnter {
   from { opacity: 0; transform: translateY(30px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
-@keyframes formEnter {
+@keyframes authFormEnter {
   from { opacity: 0; transform: translateX(25px); }
   to { opacity: 1; transform: translateX(0); }
 }
 
-@keyframes registerReveal {
+@keyframes authRegisterReveal {
   from { clip-path: polygon(0 0, 78% 0, 54% 100%, 0 100%); }
   to { clip-path: polygon(0 0, 100% 0, 76% 100%, 0 100%); }
 }
 
-@keyframes loginReveal {
+@keyframes authLoginReveal {
   from { clip-path: polygon(46% 0, 100% 0, 100% 100%, 22% 100%); }
   to { clip-path: polygon(24% 0, 100% 0, 100% 100%, 0 100%); }
 }
@@ -369,52 +487,61 @@ html, body {
 /* RESPONSIVE */
 
 @media (max-width: 850px) {
-  .auth-layout {
+  .auth-page {
+    overflow: visible;
+  }
+
+  .auth-page .auth-layout {
     grid-template-columns: 1fr;
     min-height: 100vh;
     overflow: visible;
   }
 
-  .auth-welcome,
-  .register-layout .auth-welcome,
-  .login-layout .auth-welcome {
+  .auth-page .auth-welcome,
+  .auth-page .register-layout .auth-welcome,
+  .auth-page .login-layout .auth-welcome {
     order: 1;
-    min-height: 280px;
-    padding: 35px 28px;
+    min-height: 0;
+    padding: 32px 28px 36px;
     clip-path: none;
-    animation: contentEnter .8s ease both;
+    animation: authContentEnter .8s ease both;
   }
 
-  .auth-form-panel,
-  .register-layout .auth-form-panel,
-  .login-layout .auth-form-panel {
+  .auth-page .auth-form-panel,
+  .auth-page .register-layout .auth-form-panel,
+  .auth-page .login-layout .auth-form-panel {
     order: 2;
-    min-height: 550px;
-    padding: 45px 28px;
+    min-height: 0;
+    padding: 40px 28px 56px;
+    align-items: flex-start;
   }
 
-  .auth-welcome-content,
-  .register-layout .auth-welcome-content,
-  .login-layout .auth-welcome-content {
+  .auth-page .auth-welcome-content,
+  .auth-page .register-layout .auth-welcome-content,
+  .auth-page .login-layout .auth-welcome-content {
     max-width: 550px;
     margin: 0;
   }
 
-  .auth-brand { margin-bottom: 30px; }
-  .auth-welcome h1 { font-size: 36px; }
-  .auth-welcome p { font-size: 15px; }
+  .auth-page .auth-brand { margin-bottom: 26px; }
+  .auth-page .auth-welcome h1 { font-size: 34px; margin-bottom: 12px; }
+  .auth-page .auth-welcome p { font-size: 15px; line-height: 1.7; }
+  .auth-page .auth-points { display: none; }
+  .auth-page .auth-subtitle { margin-bottom: 30px; }
 }
 
 @media (max-width: 480px) {
-  .auth-welcome { min-height: 250px !important; padding: 28px 22px !important; }
-  .auth-form-panel { padding: 35px 22px !important; }
-  .brand-mark { width: 46px; height: 46px; font-size: 25px; }
-  .brand-name { font-size: 24px; }
-  .auth-form h2 { font-size: 30px; }
+  .auth-page .auth-welcome { padding: 26px 22px 30px; }
+  .auth-page .auth-form-panel { padding: 32px 22px 48px; }
+  .auth-page .brand-mark { width: 46px; height: 46px; font-size: 25px; border-radius: 14px; }
+  .auth-page .brand-name { font-size: 24px; }
+  .auth-page .auth-form h2 { font-size: 30px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  .auth-page *,
+  .auth-page *::before,
+  .auth-page *::after {
     animation: none !important;
     transition: none !important;
   }

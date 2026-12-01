@@ -1,27 +1,31 @@
 
 "use client";
 
-import { useEffect, useState, FormEvent } from "react";
+import { Suspense, useState, FormEvent } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { apiRequest } from "@/lib/api";
 import "./../auth.css";
 
 export default function ResetPasswordPage() {
-  const router = useRouter();
+  return (
+    <Suspense fallback={<main className="auth-page" aria-busy="true">Loading...</main>}>
+      <ResetPasswordForm />
+    </Suspense>
+  );
+}
 
-  const [email, setEmail] = useState("");
+function ResetPasswordForm() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+
+  const email = searchParams.get("email") || "";
   const [otp, setOtp] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [success, setSuccess] = useState(false);
-
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    setEmail(params.get("email") || "");
-  }, []);
 
   async function handleResetPassword(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -84,7 +88,7 @@ export default function ResetPasswordPage() {
         <section className="auth-welcome">
           <div className="auth-welcome-content">
             <div className="auth-brand">
-              <div className="brand-mark">T</div>
+              <div className="brand-mark" aria-hidden="true">T</div>
               <span className="brand-name">Trialshopy</span>
             </div>
 

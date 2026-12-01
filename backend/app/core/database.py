@@ -15,7 +15,7 @@ if not DATABASE_URL:
 # Database engine
 engine = create_engine(
     DATABASE_URL,
-    echo=True,
+    echo=False,
     pool_pre_ping=True
 )
 

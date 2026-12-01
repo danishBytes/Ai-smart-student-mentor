@@ -1,6 +1,7 @@
-import ContentPage from "@/components/public/ContentPage";
-import { publicPages } from "@/lib/public-content";
+import { redirect } from "next/navigation";
 
+// Learner stories will be published only once real, consented stories exist; until then the
+// old placeholder page sends visitors to the journey description instead.
 export default function SuccessStoriesPage() {
-  return <ContentPage {...publicPages["success-stories"]} />;
+  redirect("/how-it-works");
 }

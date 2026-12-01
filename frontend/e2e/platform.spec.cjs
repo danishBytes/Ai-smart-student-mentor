@@ -1,0 +1,85 @@
+const { test, expect } = require('@playwright/test');
+const { login, completeOnboarding } = require('./helpers.cjs');
+test('student completes real API workflow', async ({ page }) => {
+  test.setTimeout(180000);
+  await login(page, 'student');
+  await completeOnboarding(page, 'college');
+  await expect(page).toHaveURL(/dashboard$/);
+  await page.getByRole('link', { name: 'Assessments', exact: true }).first().click();
+  await expect(page.getByRole('heading', { name: 'Assessments', exact: true })).toBeVisible();
+  await page.getByRole('link', { name: /Python foundations/ }).first().click();
+  await page.getByRole('button', { name: 'Start a new attempt' }).click();
+  await expect(page.getByRole('heading', { name: 'Assessment attempt' })).toBeVisible();
+  await expect(page.locator('fieldset:visible')).toHaveCount(3);
+  for (const field of await page.locator('fieldset:visible').all()) await field.getByLabel('False', { exact: true }).check();
+  await page.getByRole('button', { name: 'Save draft', exact: true }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Draft saved.' })).toBeVisible();
+  await page.reload();
+  await expect(page.locator('fieldset:visible')).toHaveCount(3);
+  for (const field of await page.locator('fieldset:visible').all()) await expect(field.getByLabel('False', { exact: true })).toBeChecked();
+  await page.getByRole('button', { name: 'Submit assessment' }).click();
+  await expect(page.getByRole('heading', { name: 'Assessment result' })).toBeVisible();
+  await expect(page.getByText('1 / 3', { exact: true })).toBeVisible();
+  await page.getByRole('link', { name: 'Careers & skill gaps', exact: true }).click();
+  await expect(page.getByRole('heading', { name: /Career/ }).first()).toBeVisible();
+  await page.getByRole('link', { name: 'Learning resources', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Browse the learning catalog' })).toBeVisible();
+  await page.getByLabel('Search resources').fill('PostgreSQL');
+  await expect(page.getByRole('link', { name: 'PostgreSQL: The SQL Language' })).toBeVisible();
+  await page.getByRole('link', { name: 'Roadmap & progress', exact: true }).click();
+  const generate = page.getByRole('button', { name: 'Generate roadmap', exact: true });
+  await expect(page.getByRole('heading', { name: 'Current roadmap', exact: true })).toBeVisible();
+  if (await generate.isVisible()) await generate.click();
+  await expect(page.getByLabel('Progress (%)').first()).toBeVisible();
+  await page.getByLabel('Progress (%)').first().fill('50');
+  await page.getByLabel('Total minutes spent').first().fill('30');
+  await page.getByRole('button', { name: 'Save progress', exact: true }).first().click();
+  await expect(page.getByLabel('Progress (%)').first()).toHaveValue('50');
+  await page.getByRole('button', { name: 'Mark resource complete' }).first().click();
+  await expect(page.getByText(/Completed.*30 minutes reported/).first()).toBeVisible();
+  await page.getByRole('link', { name: 'AI Mentor', exact: true }).click();
+  await expect(page.getByText('The AI Mentor is switched off.', { exact: false })).toBeVisible();
+  await page.getByLabel('New conversation title').fill('Browser learning plan');
+  await page.getByRole('button', { name: 'New conversation', exact: true }).click();
+  await page.getByLabel('Message your mentor').fill('How should I learn Python?');
+  await page.getByRole('button', { name: 'Send message', exact: true }).click();
+  await expect(page.getByRole('alert').filter({ hasText: 'The AI Mentor is switched off.' })).toBeVisible();
+  await expect(page.locator('[data-role="assistant"]')).toHaveCount(0);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole('button', { name: 'Open navigation', exact: true }).click();
+  await page.getByRole('link', { name: 'Assessments', exact: true }).first().click();
+  await expect(page.getByRole('heading', { name: 'Assessments', exact: true })).toBeVisible();
+  await page.screenshot({ path: 'test-results/student-mobile.png', fullPage: true });
+  await page.getByRole('button', { name: 'Open navigation', exact: true }).click();
+  await page.getByRole('button', { name: 'Log out', exact: true }).first().click();
+  await expect(page).toHaveURL(/\/$/);
+});
+test('admin manages resource and student cannot enter admin', async ({ page }) => {
+  await login(page, 'admin');
+  await expect(page).toHaveURL(/admin$/);
+  await page.getByRole('button', { name: 'Resources', exact: true }).click();
+  const title = `Browser catalog check ${Date.now()}`;
+  await page.getByLabel('title', { exact: true }).fill(title);
+  await page.getByLabel('url', { exact: true }).fill('https://docs.python.org/3/tutorial/');
+  await page.getByRole('button', { name: 'Save record', exact: true }).click();
+  await expect(page.getByRole('status').filter({ hasText: /^Saved\.$/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: new RegExp(title) })).toBeVisible();
+  await page.getByRole('button', { name: 'Log out', exact: true }).click();
+  await login(page, 'student');
+  await page.goto('/admin');
+  await expect(page.getByText('Staff access required.')).toBeVisible();
+});
+
+
+
+test('admin sees Mentor readiness and previews catalog knowledge sync', async ({ page }) => {
+  await login(page, 'admin');
+  await page.getByRole('button', { name: 'Mentor documents', exact: true }).click();
+  await expect(page.getByText('Provider configured: no')).toBeVisible();
+  await page.getByRole('button', { name: 'Preview catalog sync', exact: true }).click();
+  await expect(page.getByRole('status').filter({ hasText: /^Preview: [1-9]\d* new, 0 updated, 0 unchanged, 0 deactivated\.$/ })).toBeVisible();
+  // The browser backend has no provider, so a real sync must fail honestly instead of saving unindexed documents.
+  await page.getByRole('button', { name: 'Sync catalog to Mentor', exact: true }).click();
+  await expect(page.getByRole('alert').filter({ hasText: 'The AI Mentor is switched off.' })).toBeVisible();
+  await expect(page.getByText(/Active documents: 0/)).toBeVisible();
+});
