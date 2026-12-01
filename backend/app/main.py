@@ -26,6 +26,7 @@ from app.core.security_headers import SecurityHeaders
 from app.api.v1.staff_accounts import router as staff_accounts_router
 from app.api.v1.learner import router as learner_router
 from app.api.v1.skill_practice import router as skill_practice_router
+from app.api.v1.staff_assistant import router as staff_assistant_router
 
 logger = logging.getLogger("trialshopy")
 
@@ -93,6 +94,7 @@ app.include_router(privacy_router, prefix="/api/v1")
 app.include_router(staff_accounts_router, prefix="/api/v1")
 app.include_router(learner_router, prefix="/api/v1")
 app.include_router(skill_practice_router, prefix="/api/v1")
+app.include_router(staff_assistant_router, prefix="/api/v1")
 
 
 # --------------------------------------------------

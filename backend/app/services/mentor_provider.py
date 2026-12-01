@@ -495,6 +495,13 @@ class CloudProvider(LocalOpenAICompatibleProvider):
         except ValueError:
             raise HTTPException(503, INVALID_CONFIGURATION) from None
         self.reasoning_effort = _secret('MENTOR_REASONING_EFFORT') or None
+        # Hybrid "thinking" models (e.g. Cloudflare @cf/google/gemma-4-26b-a4b-it) reason by default: the hidden
+        # reasoning eats max_tokens (empty answer, finish=length) and multiplies free-quota use. Cloudflare ignores
+        # reasoning_effort for these models; only chat_template_kwargs.enable_thinking=false turns it off.
+        thinking = _secret('MENTOR_THINKING').lower()
+        if thinking not in ('', 'default', 'disabled'):
+            raise HTTPException(503, INVALID_CONFIGURATION)
+        self.disable_thinking = thinking == 'disabled'
         fb_url, fb_key, fb_model = (_secret('MENTOR_FALLBACK_BASE_URL'), _secret('MENTOR_FALLBACK_API_KEY'),
                                     _secret('MENTOR_FALLBACK_MODEL'))
         self.fallback = _Endpoint(cloud_url(fb_url), fb_key, fb_model) if fb_url and fb_key and fb_model else None
@@ -598,6 +605,8 @@ class CloudProvider(LocalOpenAICompatibleProvider):
                    'max_tokens': min(max_tokens or self.settings.max_tokens, self.settings.max_tokens)}
         if self.reasoning_effort and endpoint is self.chat:
             payload['reasoning_effort'] = self.reasoning_effort
+        if self.disable_thinking and endpoint is self.chat:
+            payload['chat_template_kwargs'] = {'enable_thinking': False}
         try:
             data = self.request('chat/completions', payload, model=endpoint.model)
         finally:

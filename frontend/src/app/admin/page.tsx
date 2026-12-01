@@ -1,7 +1,7 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { BadgeCheck, BookOpen, Building2, ClipboardCheck, Compass, FileText, Gauge, GraduationCap, Library, LifeBuoy, LogOut, Mail, Menu, MonitorSmartphone, ScrollText, ShieldCheck, Sparkles, UserCog, UserRound, Users, X } from 'lucide-react';
+import { BadgeCheck, BookOpen, Bot, Building2, ClipboardCheck, Compass, FileText, Gauge, GraduationCap, Library, LifeBuoy, LogOut, Mail, Menu, MonitorSmartphone, ScrollText, ShieldCheck, Sparkles, UserCog, UserRound, Users, X } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { apiRequest } from '@/lib/api';
 import { watchSession, logout, isStaff, type AuthUser } from '@/lib/auth';
@@ -11,6 +11,7 @@ import { AcademicImport, AcademicInsights, AuditLog, ReferralQueue, StudentOverv
 import { DepartmentsAndFaculty, InstitutionSettings, KioskHealth } from '@/components/admin/Organization';
 import { ContactMessages, MyStaffAccount, PlatformOverview, StaffAccounts, VerificationReview } from '@/components/admin/StaffPortal';
 import { AssignedStudents } from '@/components/admin/AssignedStudents';
+import { StaffAssistant } from '@/components/admin/StaffAssistant';
 import { PracticalEvidence } from '@/components/student/PracticalEvidence';
 
 type Row = Record<string, unknown> & { id: string };
@@ -110,14 +111,15 @@ function MentorStatus() {
   const load = useCallback(() => apiRequest<MentorReadiness>('/api/v1/mentor/admin/status'), [revision]);
   return <Card title="AI Mentor readiness"><Query load={load}>{s => <div className="space-y-1 text-sm"><p className="font-semibold">{s.ready ? 'Ready' : 'Not ready'}</p><p>Provider configured: {s.configured ? 'yes' : 'no'}</p><p>Active documents: {s.active_documents} · Indexed with the current embedding model: {s.indexed_documents}</p><p>{s.message}</p>{s.configured && s.indexed_documents < s.active_documents && <p>Re-save older documents to re-index them with the current embedding model.</p>}<p className="text-xs text-slate-500">Provider credentials are set on the server (MENTOR_* environment variables) and are never shown here.</p></div>}</Query><CatalogSync onDone={() => setRevision(r => r + 1)} /></Card>;
 }
-type Section = Catalog | 'Assigned learners' | 'Practical evidence' | 'Platform overview' | 'Accounts' | 'Staff accounts' | 'Verification' | 'Support queue' | 'Contact messages' | 'Academic data' | 'Audit log' | 'Institution' | 'Kiosks' | 'My account';
+type Section = Catalog | 'AI assistant' | 'Assigned learners' | 'Practical evidence' | 'Platform overview' | 'Accounts' | 'Staff accounts' | 'Verification' | 'Support queue' | 'Contact messages' | 'Academic data' | 'Audit log' | 'Institution' | 'Kiosks' | 'My account';
 const sectionIcons: Record<Section, typeof LifeBuoy> = {
-  'Assigned learners': GraduationCap, 'Practical evidence': ClipboardCheck,
+  'AI assistant': Bot, 'Assigned learners': GraduationCap, 'Practical evidence': ClipboardCheck,
   'Platform overview': Gauge, 'Staff accounts': UserCog, Verification: BadgeCheck, 'Contact messages': Mail, 'My account': UserRound,
   'Support queue': LifeBuoy, 'Academic data': GraduationCap, 'Audit log': ScrollText, Accounts: Users, Institution: Building2,
   Kiosks: MonitorSmartphone, Skills: Sparkles, Careers: Compass, Assessments: ClipboardCheck, Resources: Library, 'Mentor documents': FileText,
 };
 const sectionDescriptions: Record<Section, string> = {
+  'AI assistant': 'Analytics, cohort insights, verification help, knowledge-base answers and portal guidance, limited to what your role may see.',
   'Assigned learners': 'Learners in your scope, shared progress reports and your activity history.',
   'Practical evidence': 'Review projects and grade coding exercises using verified test results.',
   'Platform overview': 'Platform health, pending work and security events across the whole deployment.',
@@ -140,12 +142,13 @@ const sectionDescriptions: Record<Section, string> = {
 /** Navigation follows the backend permission model; the API enforces the same rules. */
 export function staffSections(role: string, permissions: string[]): { title: string; items: Section[] }[] {
   const has = (permission: string) => role === 'super_admin' || permissions.includes(permission);
-  if (role === 'faculty') return [{ title: 'Mentoring', items: ['Assigned learners', 'Support queue', 'Verification', 'Practical evidence', 'Academic data'] }, { title: 'Account', items: ['My account'] }];
+  if (role === 'faculty') return [{ title: 'Mentoring', items: ['Assigned learners', 'Support queue', 'Verification', 'Practical evidence', 'Academic data'] }, { title: 'Assistant', items: ['AI assistant'] }, { title: 'Account', items: ['My account'] }];
   const groups: { title: string; items: Section[] }[] = [
     { title: 'Overview', items: role === 'super_admin' ? ['Platform overview'] : [] },
     { title: 'Mentoring', items: [...(has('support.manage') ? ['Support queue'] as Section[] : []), ...(has('academic.verify') ? ['Verification', 'Practical evidence'] as Section[] : []), 'Academic data', ...(has('support.manage') ? ['Contact messages'] as Section[] : [])] },
     { title: 'Governance', items: [...(has('learners.manage') ? ['Accounts', 'Assigned learners'] as Section[] : []), ...(role === 'super_admin' || has('faculty.provision') ? ['Staff accounts'] as Section[] : []), ...(has('audit.view') ? ['Audit log'] as Section[] : []), ...(has('institution.manage') ? ['Institution', 'Kiosks'] as Section[] : [])] },
     { title: 'Content catalogs', items: has('content.manage') ? Object.keys(catalogs) as Catalog[] : [] },
+    { title: 'Assistant', items: ['AI assistant'] },
     { title: 'Account', items: ['My account'] },
   ];
   return groups.filter(group => group.items.length);
@@ -193,7 +196,7 @@ export default function AdminPage() {
         <div className="staff-actions"><span className="staff-role">{roleLabel}</span><Link href="/">Trialshopy home</Link><span className="student-avatar" aria-hidden="true">{(name || '?').slice(0, 1).toUpperCase()}</span><button className="button-secondary" disabled={leaving} onClick={signOut}><LogOut size={16} aria-hidden="true" />{leaving ? 'Logging out…' : 'Log out'}</button></div></header>
       <main id="staff-main" tabIndex={-1} className="student-main space-y-6">
         <Heading kicker={faculty ? 'FACULTY MENTOR PORTAL' : 'TRIALSHOPY ADMINISTRATION'} description={sectionDescriptions[section]}>{faculty ? 'Faculty mentor portal' : 'Administration'}</Heading>
-        {section === 'Assigned learners' ? <AssignedStudents /> : section === 'Practical evidence' ? <PracticalEvidence staff /> : section === 'Platform overview' ? <PlatformOverview /> : section === 'Staff accounts' ? <StaffAccounts superAdmin={superAdmin} myId={user.id} /> : section === 'Verification' ? <VerificationReview /> : section === 'Contact messages' ? <ContactMessages /> : section === 'My account' ? <MyStaffAccount username={user.username} role={role} permissions={user.permissions ?? []} /> : section === 'Support queue' ? <ReferralQueue admin={!faculty} /> : section === 'Institution' ? <div className="space-y-6"><InstitutionSettings /><DepartmentsAndFaculty /></div> : section === 'Kiosks' ? <KioskHealth /> : section === 'Academic data' ? <div className="space-y-6"><AcademicInsights />{(user.permissions ?? []).includes('academic.import') && <AcademicImport />}</div> : section === 'Audit log' ? <AuditLog /> : section === 'Accounts' ? <Accounts superAdmin={superAdmin} /> : <>{section === 'Mentor documents' && <MentorStatus />}<Editor key={section} name={section} /></>}
+        {section === 'AI assistant' ? <StaffAssistant /> : section === 'Assigned learners' ? <AssignedStudents /> : section === 'Practical evidence' ? <PracticalEvidence staff /> : section === 'Platform overview' ? <PlatformOverview /> : section === 'Staff accounts' ? <StaffAccounts superAdmin={superAdmin} myId={user.id} /> : section === 'Verification' ? <VerificationReview /> : section === 'Contact messages' ? <ContactMessages /> : section === 'My account' ? <MyStaffAccount username={user.username} role={role} permissions={user.permissions ?? []} /> : section === 'Support queue' ? <ReferralQueue admin={!faculty} /> : section === 'Institution' ? <div className="space-y-6"><InstitutionSettings /><DepartmentsAndFaculty /></div> : section === 'Kiosks' ? <KioskHealth /> : section === 'Academic data' ? <div className="space-y-6"><AcademicInsights />{(user.permissions ?? []).includes('academic.import') && <AcademicImport />}</div> : section === 'Audit log' ? <AuditLog /> : section === 'Accounts' ? <Accounts superAdmin={superAdmin} /> : <>{section === 'Mentor documents' && <MentorStatus />}<Editor key={section} name={section} /></>}
       </main>
       <footer className="student-footer">Trialshopy staff portal <span>Signed in as {roleLabel.toLowerCase()}</span></footer>
     </div>

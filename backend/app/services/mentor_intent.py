@@ -7,7 +7,8 @@ Routing decides, before any model call, which knowledge each question needs:
 - career    General career mentoring (roles, roadmaps, interviews, resumes, portfolios).
             Personalised with the student's record; optional retrieval of catalog careers.
 - personal  Questions about the student's own skills, gaps, assessments, roadmap or progress.
-            Answered from deterministic application services; no document retrieval.
+            Answered from deterministic application services; no document retrieval unless the
+            question names a role (then the matching career document may be cited).
 - platform  Questions about Trialshopy's own catalog (resources, career paths, assessments).
             Retrieval is required; without matching documents the Mentor says so.
 - greeting  Small talk; no retrieval.
@@ -147,6 +148,13 @@ CAREER = _rx(
 )
 
 
+# A personal question that names a role ("What skills do I need to become a backend developer?") is about
+# that role's requirements as well as the student's record: it keeps the full record and may cite the
+# matching career document. Live 1 Dec (Cloudflare): routed as personal/skip, the answer had no citation.
+NAMED_ROLE = _rx(r'\bbecome an?\b', r'\b(engineer|developer|scientist|analyst|architect|designer)s?\b',
+                 r'\b(banna|banne|banu|banun|banoon)\b', r'बनना|बनने|बनूँ|बनूं')
+
+
 def classify(question: str) -> Intent:
     text = ' '.join(question.split())
     if GREETING.match(text):
@@ -162,7 +170,8 @@ def classify(question: str) -> Intent:
         # Academic-record questions are answered from consent-gated analytics, not the skill-gap summary.
         return Intent('personal', SKIP, FULL, 'academic')
     if PERSONAL.search(text):
-        return Intent('personal', SKIP, FULL, 'skill_gaps' if SKILL_TOPIC.search(text) else None)
+        retrieval = OPTIONAL if NAMED_ROLE.search(text) else SKIP
+        return Intent('personal', retrieval, FULL, 'skill_gaps' if SKILL_TOPIC.search(text) else None)
     if CAREER.search(text):
         # General career questions may be about any career, so the target-career gap plan is
         # left out (it made small models force-fit unrelated advice); assessed skills stay in.

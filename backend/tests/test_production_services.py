@@ -61,6 +61,32 @@ def test_cloud_rate_limit_falls_back_to_second_free_provider(cloud, monkeypatch)
     assert json.loads(calls[-1].content)['model'] == 'openai/gpt-oss-20b'
 
 
+def test_thinking_disabled_only_on_primary_chat_not_fallback_or_embeddings(cloud, monkeypatch):
+    calls, responses = cloud
+    with_groq_fallback(monkeypatch)
+    monkeypatch.setenv('MENTOR_THINKING', 'Disabled')
+    responses.extend([(200, {'data': [{'index': 0, 'embedding': [1., 0.]}]}), (200, completion()),
+                      (429, {}), (429, {}), (200, completion('fallback answer'))])
+    provider = module.get_provider()
+    provider.embed(['q'])
+    provider.complete([{'role': 'user', 'content': 'hi'}])
+    provider.complete([{'role': 'user', 'content': 'hi'}])
+    bodies = [json.loads(call.content) for call in calls]
+    assert 'chat_template_kwargs' not in bodies[0]
+    assert bodies[1]['chat_template_kwargs'] == {'enable_thinking': False}
+    assert calls[-1].url.host == 'api.groq.com' and 'chat_template_kwargs' not in bodies[-1]
+
+
+def test_thinking_default_sends_nothing_and_bad_value_is_refused(cloud, monkeypatch):
+    calls, responses = cloud
+    responses.append((200, completion()))
+    module.get_provider().complete([{'role': 'user', 'content': 'hi'}])
+    assert 'chat_template_kwargs' not in json.loads(calls[0].content)
+    monkeypatch.setenv('MENTOR_THINKING', 'off')
+    provider, error = module.configuration_status()
+    assert provider is None and error == module.INVALID_CONFIGURATION
+
+
 def test_cloud_rate_limit_without_fallback_is_a_clear_503(cloud):
     _, responses = cloud
     responses.extend([(429, {}), (429, {})])

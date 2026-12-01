@@ -2,7 +2,7 @@
 
     python -m app.commands.check_services                  # SMTP login, Mentor provider, document storage
     python -m app.commands.check_services --send-to you@example.com   # also deliver one test email
-    python -m app.commands.check_services --only smtp      # smtp | mentor | storage
+    python -m app.commands.check_services --only smtp      # smtp | mentor | storage | database
 
 Nothing here prints a secret. The storage check writes, reads back and deletes one small object
 (prefix "healthcheck-"). The Mentor check makes one embedding call and one short completion.
@@ -74,14 +74,36 @@ def check_storage():
         return False
 
 
+def check_database():
+    """On Supabase every public table must have row level security and no anon/authenticated grants."""
+    from sqlalchemy import text
+    from app.core.database import engine
+    with engine.connect() as conn:
+        supabase = conn.execute(text("SELECT count(*) FROM pg_namespace WHERE nspname = 'auth'")).scalar() == 1
+        revision = conn.execute(text('SELECT version_num FROM alembic_version')).scalar()
+        print(f'Database revision={revision} supabase={supabase}')
+        if not supabase:
+            print('  RLS check skipped (plain PostgreSQL)')
+            return True
+        open_tables = [r[0] for r in conn.execute(text(
+            "SELECT c.relname FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace "
+            "WHERE n.nspname = 'public' AND c.relkind = 'r' AND NOT c.relrowsecurity ORDER BY 1"))]
+        grants = [r[0] for r in conn.execute(text(
+            "SELECT DISTINCT table_name FROM information_schema.role_table_grants "
+            "WHERE table_schema = 'public' AND grantee IN ('anon', 'authenticated') ORDER BY 1"))]
+    print(f'  tables without RLS: {open_tables or "none"}; tables granted to anon/authenticated: {grants or "none"}')
+    return not open_tables and not grants
+
+
 def main(argv=None):
     load_dotenv()
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument('--send-to')
-    parser.add_argument('--only', choices=['smtp', 'mentor', 'storage'])
+    parser.add_argument('--only', choices=['smtp', 'mentor', 'storage', 'database'])
     args = parser.parse_args(argv)
     results = {}
-    for name, run in (('smtp', lambda: check_smtp(args.send_to)), ('mentor', check_mentor), ('storage', check_storage)):
+    for name, run in (('smtp', lambda: check_smtp(args.send_to)), ('mentor', check_mentor), ('storage', check_storage),
+                      ('database', check_database)):
         if args.only in (None, name):
             try:
                 results[name] = run()

@@ -94,10 +94,13 @@ Environment variables (Render → Environment). Do not set any variable that is 
 | `MENTOR_API_KEY` | Cloudflare API token with Workers AI permission (section 7) |
 | `MENTOR_MODEL` | `@cf/google/gemma-4-26b-a4b-it` |
 | `MENTOR_EMBEDDING_MODEL` | `@cf/baai/bge-m3` (multilingual: English, Hindi, Hinglish) |
+| `MENTOR_THINKING` | `disabled` (**required** for gemma-4: otherwise its hidden reasoning uses up `max_tokens`, answers come back empty and each turn costs ~6x more neurons) |
 | `MENTOR_FALLBACK_BASE_URL` | Optional: `https://api.groq.com/openai/v1` (used for chat when Cloudflare is rate-limited/down) |
 | `MENTOR_FALLBACK_API_KEY` | Optional: Groq API key |
 | `MENTOR_FALLBACK_MODEL` | Optional: `llama-3.1-8b-instant` |
 | `MENTOR_WARMUP` | `disabled` |
+| `MENTOR_MIN_SIMILARITY` | `0.45` (bge-m3, section 7) |
+| `MENTOR_STRONG_SIMILARITY` | `0.68` (bge-m3, section 7) |
 | `ACADEMIC_STORAGE` | `supabase` (section 8) |
 | `SUPABASE_URL` | `https://<PROJECT_REF>.supabase.co` |
 | `SUPABASE_SERVICE_KEY` | Supabase **secret** key (`sb_secret_...`) or legacy `service_role` key. Backend only |
@@ -201,9 +204,11 @@ embeddings.
 1. <https://dash.cloudflare.com> → sign up (no card) → **AI → Workers AI → Use REST API**: copy the **Account ID** and
    **Create a Workers AI API Token**. Do not upgrade to Workers Paid.
 2. Optional fallback for chat: <https://console.groq.com/keys> → create a key (free plan, no card).
-3. Budget: gemma-4-26b-a4b costs about 9,091 input / 27,273 output neurons per million tokens and bge-m3 about 1,075,
-   so one Mentor turn is roughly 40-80 neurons: on the order of 150 Mentor turns per day for free. When the allocation
-   is used up the Mentor says "free usage limit reached" until 05:30 IST.
+3. Budget: gemma-4-26b-a4b costs about 9,091 input / 27,273 output neurons per million tokens and bge-m3 about 1,075.
+   Measured 2026-12-01 with `MENTOR_THINKING=disabled`: a 767-token prompt + 70-token answer = ~9 neurons; a full Mentor
+   turn (larger context, longer answer, possible quality rewrite) is roughly 15-40 neurons, i.e. about 250-600 Mentor
+   turns per day for free. With thinking left on, the same short answer used 300+ tokens (8.4 neurons) and returned
+   no text. When the allocation is used up the Mentor says "free usage limit reached" until 05:30 IST.
 4. Build the production knowledge index **once**, from this computer, with the cloud embedding model (the index is
    tied to the embedding model; the local nomic index cannot be reused):
 
@@ -215,6 +220,7 @@ $env:MENTOR_BASE_URL = "https://api.cloudflare.com/client/v4/accounts/<ACCOUNT_I
 $env:MENTOR_API_KEY = "<Cloudflare Workers AI token>"
 $env:MENTOR_MODEL = "@cf/google/gemma-4-26b-a4b-it"
 $env:MENTOR_EMBEDDING_MODEL = "@cf/baai/bge-m3"
+$env:MENTOR_THINKING = "disabled"
 ..\backend-venv\Scripts\python.exe -m app.commands.check_services --only mentor
 ..\backend-venv\Scripts\python.exe -m app.commands.sync_mentor_knowledge --dry-run
 ..\backend-venv\Scripts\python.exe -m app.commands.sync_mentor_knowledge
@@ -224,8 +230,11 @@ Remove-Item Env:DATABASE_URL, Env:MENTOR_*
 Privacy: the Mentor prompt contains the student's question, recent conversation and a summary of their learning
 record (never name, email, phone or documents). Cloudflare does not train on it; the Mentor screen names the vendor.
 
-Retrieval thresholds (`MENTOR_MIN_SIMILARITY` / `MENTOR_STRONG_SIMILARITY`) default to values tuned for
-nomic-embed-text; re-tune them for bge-m3 against the production index and record the values in section 3.
+Retrieval thresholds for bge-m3 (measured 2026-12-01 on the 70-document production catalog): correct documents scored
+0.47-0.77 (the Hinglish "Data analyst banne ke liye kya seekhna chahiye?" scored 0.473), off-topic questions at most
+0.41. With the nomic defaults (0.5 / 0.75) the Hinglish career question retrieved nothing; production uses
+`MENTOR_MIN_SIMILARITY=0.45` and `MENTOR_STRONG_SIMILARITY=0.68`, which kept every relevant match and admitted no
+off-topic document.
 
 ## 8. Persistent student documents (Supabase Storage, free 1 GB)
 

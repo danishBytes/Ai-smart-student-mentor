@@ -88,6 +88,8 @@ def prompt(provider):
     ('Based on my actual profile, what skills should I improve?', 'personal', 'skip', 'full'),
     ('Explain my skill gaps using my assessment data', 'personal', 'skip', 'full'),
     ('What should I learn next?', 'personal', 'skip', 'full'),
+    ('What skills do I need to become a Python backend developer?', 'personal', 'optional', 'full'),
+    ('Data analyst banne ke liye mujhe kya seekhna chahiye?', 'personal', 'optional', 'full'),
     ('What is my target career and field of study?', 'personal', 'skip', 'full'),
     ('Can I switch careers into data science?', 'career', 'optional', 'skills'),
     ('Which learning resources does Trialshopy offer for SQL?', 'platform', 'required', 'level'),
