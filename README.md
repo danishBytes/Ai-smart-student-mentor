@@ -57,7 +57,7 @@ cd E:\Trialshopy-AI-Mentor\backend
 
 It loads the ignored `.env.runtime` credentials. Keep `.env` for maintenance commands;
 do not run the HTTP API with its PostgreSQL administrator account. The primary database
-was verified at `d4f901b36708` on 24 November 2026; do not reset or reseed it.
+was verified at `e6b1a9c3d742` on 2 December 2026; do not reset or reseed it.
 For a new local primary installation, first run `scripts/verify_primary.py`, then
 `scripts/setup_runtime_access.py` once. Neither command resets existing records.
 
@@ -67,6 +67,17 @@ interactive prompts. Password input is hidden. It refuses to create a second Sup
 Sign in with the chosen username at `http://localhost:3000/staff/login`; the dashboard
 is `/admin`. Students use `/login`. Existing staff recovery uses
 `..\backend-venv\Scripts\python.exe -m app.commands.staff_access --help`.
+
+Changing `SUPERADMIN_USERNAME` / `SUPERADMIN_PASSWORD` in an env file does not change an
+account that already exists. To apply them, run
+`..\backend-venv\Scripts\python.exe -m app.commands.staff_access sync-super-admin --database <name> --env-file .env --dry-run`
+and then the same command without `--dry-run`. It renames and re-passwords the single
+existing Super Admin (or creates one when none exists), never creates a second one, signs
+its old sessions out, writes an audit event and prints no secrets. `--database` must name
+the database the connection points at (`trialshopy_db` locally, `postgres` on Supabase).
+Faculty and administrators are created in the staff portal (Staff accounts) and receive a
+one-time temporary password that must be changed at first sign-in; a forgotten staff
+password is reset the same way, never by email.
 
 Start the frontend in another terminal with `cd E:\Trialshopy-AI-Mentor\frontend`
 and `npm.cmd run dev`. Its API URL must be `http://localhost:8000`.

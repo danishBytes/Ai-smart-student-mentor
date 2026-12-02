@@ -559,6 +559,87 @@ def test_staff_access_command_assigns_username(db_session, monkeypatch, capsys):
     assert staff_access.main(['assign-username', '--email', 'nobody@example.com', '--username', 'admin_z']) == 1
 
 
+def sync_cli(db_session, monkeypatch, settings):
+    from app.commands import staff_access
+    monkeypatch.setattr(staff_access, 'SessionLocal', lambda: db_session)
+    monkeypatch.setattr(db_session, 'close', lambda: None)
+    for name in ('SUPERADMIN_USERNAME', 'SUPERADMIN_PASSWORD', 'SUPERADMIN_FULL_NAME', 'SUPERADMIN_CONTACT_EMAIL'):
+        monkeypatch.delenv(name, raising=False)
+    for name, value in settings.items():
+        monkeypatch.setenv(name, value)
+    database = staff_access.engine.url.database
+    return lambda *extra: staff_access.main(['sync-super-admin', '--database', database, *extra])
+
+
+def super_admins(db_session):
+    return db_session.query(User).join(Role).filter(Role.name == 'super_admin').all()
+
+
+NEW_SUPER = 'N3w-Super!Secret-2026'
+
+
+def test_sync_super_admin_renames_and_repasswords_the_single_existing_account(client, db_session, monkeypatch, capsys):
+    old = make_staff(db_session, 'super_admin', 'old_super')
+    staff_login(client, 'old_super')
+    run = sync_cli(db_session, monkeypatch, {'SUPERADMIN_USERNAME': ' Head_Super ', 'SUPERADMIN_PASSWORD': NEW_SUPER})
+
+    assert run('--dry-run') == 0
+    db_session.refresh(old)
+    assert old.username == 'old_super' and 'Dry run' in capsys.readouterr().out
+
+    assert run() == 0
+    output = capsys.readouterr().out
+    assert NEW_SUPER not in output and 'head_super' in output
+    assert [user.id for user in super_admins(db_session)] == [old.id]  # no duplicate account
+    assert client.post('/api/v1/auth/staff/login', json={'username': 'old_super', 'password': STRONG}).status_code == 401
+    assert client.post('/api/v1/auth/staff/login', json={'username': 'head_super', 'password': STRONG}).status_code == 401
+    response = client.post('/api/v1/auth/staff/login', json={'username': 'head_super', 'password': NEW_SUPER})
+    assert response.status_code == 200 and response.json()['user']['role'] == 'super_admin'
+    assert db_session.query(RefreshSession).filter_by(user_id=old.id, revoked_at=None).count() == 1  # only the new one
+    event = db_session.query(AuditEvent).filter_by(action='staff.super_admin_synced').one()
+    assert event.details == {'channel': 'cli', 'previous_username': 'old_super', 'password_changed': True}
+    assert NEW_SUPER not in str(event.details)
+
+    assert run() == 0  # idempotent
+    assert 'already matches' in capsys.readouterr().out
+    assert db_session.query(AuditEvent).filter_by(action='staff.super_admin_synced').count() == 1
+
+
+def test_sync_super_admin_creates_when_missing_and_refuses_unsafe_changes(db_session, monkeypatch, capsys, tmp_path):
+    env_file = tmp_path / 'settings.env'
+    env_file.write_text(f'SUPERADMIN_USERNAME=first_super\nSUPERADMIN_PASSWORD={NEW_SUPER}\n'
+                        'SUPERADMIN_FULL_NAME=Head Person\n', encoding='utf-8')
+    role(db_session, 'super_admin')
+    run = sync_cli(db_session, monkeypatch, {})
+    from app.commands import staff_access
+    assert staff_access.main(['sync-super-admin', '--database', 'some_other_db', '--env-file', str(env_file)]) == 1
+    assert run() == 1  # nothing configured in the environment
+    assert not super_admins(db_session)
+
+    assert run('--env-file', str(env_file)) == 0
+    [created] = super_admins(db_session)
+    assert created.username == 'first_super' and not created.must_change_password
+
+    # A weak password or a username owned by someone else changes nothing.
+    weak = tmp_path / 'weak.env'
+    weak.write_text('SUPERADMIN_USERNAME=first_super\nSUPERADMIN_PASSWORD=short\n', encoding='utf-8')
+    assert run('--env-file', str(weak)) == 1
+    make_staff(db_session, 'faculty', 'taken_name')
+    taken = tmp_path / 'taken.env'
+    taken.write_text(f'SUPERADMIN_USERNAME=taken_name\nSUPERADMIN_PASSWORD={NEW_SUPER}\n', encoding='utf-8')
+    assert run('--env-file', str(taken)) == 1
+    db_session.refresh(created)
+    assert created.username == 'first_super'
+
+    # With two super administrators and no username match the command will not guess.
+    make_staff(db_session, 'super_admin', 'second_super')
+    other = tmp_path / 'other.env'
+    other.write_text(f'SUPERADMIN_USERNAME=third_super\nSUPERADMIN_PASSWORD={NEW_SUPER}\n', encoding='utf-8')
+    assert run('--env-file', str(other)) == 1
+    assert sorted(user.username for user in super_admins(db_session)) == ['first_super', 'second_super']
+    assert NEW_SUPER not in capsys.readouterr().out
+
+
 # ----------------------------------------------------------------------------- learning catalog
 
 def test_catalog_seed_is_complete_valid_and_insert_only(db_session):
