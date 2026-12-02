@@ -16,7 +16,7 @@ export function StudentGate({ destination, children }: { destination: '/dashboar
     else if (!next.loading && !next.error && studentDestination(next.profile ?? null) !== destination) router.replace(studentDestination(next.profile ?? null));
   }), [router, destination, retry]);
   if (state.error) return <Failure error={state.error} retry={() => setRetry(n => n + 1)} />;
-  if (state.loading || !state.session || studentDestination(state.profile ?? null) !== destination) return <p role="status" className="p-10 text-center text-purple-700">Loading your student profile...</p>;
+  if (state.loading || !state.session || studentDestination(state.profile ?? null) !== destination) return <div role="status" className="student-loading"><span><span className="student-spinner" />Loading your learning space…</span><span className="skeleton mt-4" style={{ width: '55%' }} aria-hidden="true" /><span className="skeleton mt-2" style={{ width: '35%' }} aria-hidden="true" /></div>;
   return children(state.profile ?? null, state.session.id);
 }
 

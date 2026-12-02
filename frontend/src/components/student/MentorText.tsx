@@ -15,7 +15,7 @@ function inline(text: string, keyPrefix: string): ReactNode[] {
     if (link) return <ExternalLink key={key} url={link[2]}>{link[1]}</ExternalLink>;
     if (part.startsWith('`') && part.endsWith('`') && part.length > 2) return <code key={key} className="font-mono">{part.slice(1, -1)}</code>;
     if (part.startsWith('**') && part.endsWith('**') && part.length > 4) return <strong key={key}>{part.slice(2, -2)}</strong>;
-    if (/^_[^_\n]+_$/.test(part)) return <em key={key} className="text-sm text-gray-600">{part.slice(1, -1)}</em>;
+    if (/^_[^_\n]+_$/.test(part)) return <em key={key} className="text-sm text-[var(--ink-600)]">{part.slice(1, -1)}</em>;
     if (/^\[S\d+\]$/.test(part)) return <sup key={key} className="ml-0.5 font-semibold text-purple-700" aria-label={`Source ${part.slice(2, -1)}`}>{part}</sup>;
     return part;
   });

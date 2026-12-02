@@ -2,6 +2,7 @@
 "use client";
 
 import { Suspense, useState, FormEvent } from "react";
+import { Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { apiRequest } from "@/lib/api";
@@ -34,7 +35,7 @@ function ResetPasswordForm() {
     setSuccess(false);
 
     if (!/^[0-9]{6}$/.test(otp)) {
-      setMessage("Please enter a valid 6-digit OTP.");
+      setMessage("Enter the 6-digit code from your email.");
       return;
     }
 
@@ -88,11 +89,11 @@ function ResetPasswordForm() {
         <section className="auth-welcome">
           <div className="auth-welcome-content">
             <div className="auth-brand">
-              <div className="brand-mark" aria-hidden="true">T</div>
+              <div className="brand-mark" aria-hidden="true"><Sparkles size={24} strokeWidth={2} /></div>
               <span className="brand-name">Trialshopy</span>
             </div>
 
-            <h1>NEW PASSWORD</h1>
+            <h1>Choose a new password.</h1>
             <p>
               Secure your account with a new password.
               Verify your email and get back to your
@@ -103,7 +104,7 @@ function ResetPasswordForm() {
 
         <section className="auth-form-panel">
           <form className="auth-form" onSubmit={handleResetPassword}>
-            <h2>Reset Password</h2>
+            <h2>Reset password</h2>
 
             <p className="auth-subtitle">
               Enter the OTP sent to your email and create a new password.

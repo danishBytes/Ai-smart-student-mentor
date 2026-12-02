@@ -1,0 +1,126 @@
+/* =====================================================================================
+   Trialshopy design system v3 — tokens and base.
+   One brand ramp ("iris"), one cool neutral ramp ("ink"), a dark "night" family for the
+   public site chrome, and semantic aliases (--ts-*) that every surface consumes.
+   Light theme only for the application: evidence and status colours are contrast-checked
+   on light surfaces. The public site uses deliberate dark bands, not a dark mode.
+   ===================================================================================== */
+:root {
+  /* Brand: iris */
+  --brand-25: #fafaff; --brand-50: #f4f3ff; --brand-100: #ebe9fe; --brand-200: #d9d6fe;
+  --brand-300: #bdb4fe; --brand-400: #9b8afb; --brand-500: #7a5af8; --brand-600: #6938ef;
+  --brand-700: #5925dc; --brand-800: #4a1fb8; --brand-900: #3e1c96; --brand-950: #22105c;
+
+  /* Neutrals: ink (cool grey) */
+  --ink-25: #fcfcfd; --ink-50: #f8f9fb; --ink-100: #f2f4f7; --ink-150: #eceef3; --ink-200: #e4e7ec;
+  --ink-300: #d0d5dd; --ink-400: #98a2b3; --ink-500: #667085; --ink-600: #475467; --ink-700: #344054;
+  --ink-800: #1d2939; --ink-900: #101828; --ink-950: #0c111d;
+
+  /* Night: public chrome and feature bands */
+  --night-950: #07061a; --night-900: #0d0b26; --night-800: #161338; --night-700: #221d4f;
+
+  /* Supporting hues */
+  --teal-50: #effcf9; --teal-200: #a6efe0; --teal-500: #15b79e; --teal-600: #0e9384; --teal-700: #107569;
+  --sky-500: #2e90fa; --amber-400: #fdb022; --rose-400: #fd6f8e;
+
+  /* Semantic aliases (consumed by components and inline styles) */
+  --ts-primary: var(--brand-600); --ts-primary-strong: var(--brand-700); --ts-primary-deep: var(--brand-900);
+  --ts-primary-soft: var(--brand-50); --ts-primary-line: var(--brand-200);
+  --ts-accent: var(--teal-600); --ts-accent-soft: var(--teal-50);
+  --ts-ink: var(--ink-900); --ts-ink-2: var(--ink-700); --ts-muted: var(--ink-600); --ts-subtle: var(--ink-500); --ts-faint: var(--ink-400);
+  --ts-canvas: #f7f8fa; --ts-surface: #ffffff; --ts-surface-2: var(--ink-50); --ts-surface-soft: var(--ink-50);
+  --ts-border: var(--ink-200); --ts-border-soft: var(--ink-150); --ts-border-strong: var(--ink-300);
+  --ts-success: #067647; --ts-success-soft: #ecfdf3; --ts-success-line: #abefc6; --ts-success-dot: #17b26a;
+  --ts-warning: #b54708; --ts-warning-soft: #fffaeb; --ts-warning-line: #fedf89; --ts-warning-dot: #f79009;
+  --ts-danger: #b42318; --ts-danger-soft: #fef3f2; --ts-danger-line: #fecdca; --ts-danger-dot: #f04438;
+  --ts-info: #175cd3; --ts-info-soft: #eff8ff; --ts-info-line: #b2ddff;
+
+  /* Shape */
+  --ts-radius-xs: 6px; --ts-radius-sm: 8px; --ts-radius: 12px; --ts-radius-lg: 16px; --ts-radius-xl: 20px; --ts-radius-2xl: 28px;
+
+  /* Elevation */
+  --ts-shadow-xs: 0 1px 2px rgba(16, 24, 40, .05);
+  --ts-shadow-sm: 0 1px 3px rgba(16, 24, 40, .07), 0 1px 2px rgba(16, 24, 40, .04);
+  --ts-shadow: 0 4px 10px -2px rgba(16, 24, 40, .07), 0 2px 4px -2px rgba(16, 24, 40, .04);
+  --ts-shadow-md: 0 12px 20px -6px rgba(16, 24, 40, .09), 0 4px 8px -4px rgba(16, 24, 40, .04);
+  --ts-shadow-lg: 0 24px 48px -16px rgba(16, 24, 40, .2);
+  --ts-shadow-brand: 0 10px 24px -10px rgba(105, 56, 239, .55);
+  --ts-ring: 0 0 0 4px rgba(105, 56, 239, .16);
+  --ts-ring-strong: 0 0 0 2px #fff, 0 0 0 4px var(--brand-500);
+
+  /* Gradients */
+  --ts-gradient: linear-gradient(135deg, #7a5af8 0%, #6938ef 45%, #4a1fb8 100%);
+  --ts-gradient-soft: linear-gradient(135deg, #f7f5ff 0%, #f1f5fe 100%);
+  --ts-gradient-night: radial-gradient(120% 90% at 100% 0%, rgba(122, 90, 248, .38) 0%, transparent 55%),
+    radial-gradient(80% 80% at 0% 100%, rgba(21, 183, 158, .18) 0%, transparent 60%),
+    linear-gradient(160deg, #161338 0%, #0d0b26 60%, #07061a 100%);
+  --ts-gradient-text: linear-gradient(100deg, #c9bfff 0%, #9b8afb 40%, #6fe3cf 100%);
+
+  /* Motion */
+  --ts-ease: cubic-bezier(.2, .7, .2, 1);
+  --ts-ease-out: cubic-bezier(.16, 1, .3, 1);
+
+  /* Type */
+  --font-display: var(--font-serif-display), "Iowan Old Style", Georgia, serif;
+  --font-editorial: var(--font-display);
+
+  --background: #ffffff;
+  --foreground: var(--ink-900);
+  --violet: var(--brand-600);
+}
+
+/* Remap Tailwind palettes onto the brand so legacy utilities (purple-*, violet-*, slate-*, gray-*)
+   inherit the system instead of fighting it. */
+@theme {
+  --color-purple-50: #f4f3ff; --color-purple-100: #ebe9fe; --color-purple-200: #d9d6fe; --color-purple-300: #bdb4fe;
+  --color-purple-400: #9b8afb; --color-purple-500: #7a5af8; --color-purple-600: #6938ef; --color-purple-700: #5925dc;
+  --color-purple-800: #4a1fb8; --color-purple-900: #3e1c96; --color-purple-950: #22105c;
+  --color-violet-50: #f4f3ff; --color-violet-100: #ebe9fe; --color-violet-200: #d9d6fe; --color-violet-300: #bdb4fe;
+  --color-violet-400: #9b8afb; --color-violet-500: #7a5af8; --color-violet-600: #6938ef; --color-violet-700: #5925dc;
+  --color-violet-800: #4a1fb8; --color-violet-900: #3e1c96; --color-violet-950: #22105c;
+  --color-slate-50: #f8f9fb; --color-slate-100: #f2f4f7; --color-slate-200: #e4e7ec; --color-slate-300: #d0d5dd;
+  --color-slate-400: #98a2b3; --color-slate-500: #667085; --color-slate-600: #475467; --color-slate-700: #344054;
+  --color-slate-800: #1d2939; --color-slate-900: #101828; --color-slate-950: #0c111d;
+  --color-gray-50: #f8f9fb; --color-gray-100: #f2f4f7; --color-gray-200: #e4e7ec; --color-gray-300: #d0d5dd;
+  --color-gray-400: #98a2b3; --color-gray-500: #667085; --color-gray-600: #475467; --color-gray-700: #344054;
+  --color-gray-800: #1d2939; --color-gray-900: #101828; --color-gray-950: #0c111d;
+}
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-serif: var(--font-display);
+}
+
+/* ---------- Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 96px; -webkit-text-size-adjust: 100%; }
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  font-feature-settings: "ss01", "cv11";
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+::selection { background: var(--brand-200); color: var(--brand-950); }
+:where(h1, h2, h3, h4) { text-wrap: balance; }
+:where(p) { text-wrap: pretty; }
+.tabular, .stat-card > strong { font-variant-numeric: tabular-nums; }
+:where(a, button, input, select, textarea, summary):focus-visible { outline: 2px solid var(--brand-500); outline-offset: 2px; }
+
+/* Shared keyframes */
+@keyframes ts-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes ts-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ts-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes ts-shimmer { to { background-position: -200% 0; } }
+@keyframes ts-spin { to { transform: rotate(360deg); } }
+@keyframes ts-pulse { 0%, 100% { opacity: .55; transform: scale(1); } 50% { opacity: 1; transform: scale(1.08); } }
+@keyframes ts-marquee { to { transform: translateX(-50%); } }
+.animate-rise { animation: ts-rise .8s var(--ts-ease-out) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}

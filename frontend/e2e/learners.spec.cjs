@@ -114,7 +114,7 @@ test('independent learner skips academics and gets an independent workspace', as
 test('super admin provisions an admin who must change the temporary password and sees only granted sections', async ({ page }) => {
   test.setTimeout(180000);
   await login(page, 'super_admin');
-  await expect(page.getByRole('heading', { name: 'Security in the last 24 hours' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Last 24 hours' })).toBeVisible();
   await page.getByRole('button', { name: 'Staff accounts', exact: true }).click();
   const username = `admin_e2e${Date.now() % 100000}`;
   await page.locator('#staff-name').fill('Verification Admin');

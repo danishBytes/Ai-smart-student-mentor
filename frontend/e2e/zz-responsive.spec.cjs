@@ -3,7 +3,7 @@ const { test, expect } = require('@playwright/test');
 const { login, registerStudent, completeOnboarding } = require('./helpers.cjs');
 
 const sizes = { desktop: { width: 1440, height: 1000 }, tablet: { width: 820, height: 1180 }, mobile: { width: 390, height: 844 } };
-const output = path.join(__dirname, '../../docs/ui-verification/2026-11-24');
+const output = path.join(__dirname, '../../docs/ui-verification/2026-12-02-redesign');
 
 for (const role of ['super_admin', 'admin', 'faculty', 'college', 'school', 'self']) {
   test(`responsive dashboard evidence: ${role}`, async ({ page }) => {

@@ -38,7 +38,7 @@ function ProfileForm({ user, profile }: { user: AuthUser; profile: Profile | nul
     } catch (error) { setFailure(errorMessage(error)); }
     finally { setBusy(false); }
   }
-  return <Card title="Your information"><p className="mb-5 text-sm text-slate-600">Signed in as {user.email}</p><form onSubmit={save} className="space-y-5">
+  return <Card title="Your information"><p className="mb-5 text-sm text-[var(--ink-600)]">Signed in as {user.email}</p><form onSubmit={save} className="space-y-5">
     <fieldset disabled={busy} className="grid gap-5 sm:grid-cols-2">
       <div><label htmlFor="full_name">Name</label><input id="full_name" className={inputClass} value={name} onChange={e => setName(e.target.value)} required minLength={2} maxLength={100} /></div>
       {fields.map(field => <div key={field.name} className={'multiline' in field ? 'sm:col-span-2' : ''}>
@@ -46,7 +46,7 @@ function ProfileForm({ user, profile }: { user: AuthUser; profile: Profile | nul
         {'multiline' in field ? <textarea id={field.name} className={inputClass} rows={8} maxLength={field.max} value={values[field.name]} onChange={e => setValues(v => ({ ...v, [field.name]: e.target.value }))} /> : <input id={field.name} className={inputClass} value={values[field.name]} onChange={e => setValues(v => ({ ...v, [field.name]: e.target.value }))} {...('max' in field ? { maxLength: field.max } : { type: 'number', min: 1, max: 168 })} />}
       </div>)}
     </fieldset>
-    <p className="text-sm text-slate-600">Leave unknown details blank. Add skills, projects, links and other roles you are considering in the portfolio section below. Assessments establish measured skill levels.</p>
+    <p className="text-sm text-[var(--ink-600)]">Leave unknown details blank. Add skills, projects, links and other roles you are considering in the portfolio section below. Assessments establish measured skill levels.</p>
     {failure && <p role="alert">{failure}</p>}<p role="status">{message}</p>
     <button className={buttonClass} disabled={busy}>{busy ? 'Saving…' : 'Save profile'}</button> <Link href="/dashboard">Return to dashboard</Link>
   </form></Card>;

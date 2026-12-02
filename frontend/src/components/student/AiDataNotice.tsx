@@ -33,7 +33,7 @@ const text = {
 export function AiDataNotice({ info, language, variant = 'banner' }: { info?: MentorDataProcessing; language: 'en' | 'hi'; variant?: 'banner' | 'plain' }) {
   if (!info || info.mode === 'none') return null;
   const t = text[language];
-  if (info.mode === 'local') return <p className={variant === 'plain' ? undefined : 'text-xs text-gray-600'} data-ai-processing="local">{t.local}</p>;
+  if (info.mode === 'local') return <p className={variant === 'plain' ? undefined : 'meta'} data-ai-processing="local">{t.local}</p>;
   const names = info.processors.map(p => p.name).join(language === 'hi' ? ' और ' : ' and ');
   return <section aria-label={t.title} data-ai-processing="cloud" className={variant === 'plain' ? 'space-y-2' : 'space-y-1 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-slate-800'}>
     <p><strong>{t.title}.</strong> {t.cloud(names)} {info.trains_on_content ? t.trains : t.noTrain}</p>

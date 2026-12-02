@@ -61,11 +61,12 @@ export const studentApi = {
   send: (id: string, content: string, language?: 'en' | 'hi' | 'hinglish') => write<Message>(`/mentor/conversations/${id}/messages`, 'POST', language ? { content, language } : { content }),
 };
 
+import { friendlyMentorMessage } from './plain-language';
 export function errorMessage(error: unknown): string {
   if (error instanceof ApiError) {
-    if (error.status === 0 || error.status === 503) return error.message; // Unreachable server / outdated database.
+    if (error.status === 0 || error.status === 503) return friendlyMentorMessage(error.message); // Unreachable server / outdated database / Mentor offline.
     const prefix: Record<number, string> = { 401: 'Your session has expired. Sign in again.', 403: 'You do not have access to this student feature.', 404: 'This record could not be found.', 422: 'Please check your input.', 429: 'Too many requests. Please wait before trying again.' };
-    return `${prefix[error.status] ?? 'Request failed.'} ${error.message}`;
+    return `${prefix[error.status] ?? 'Something went wrong.'} ${friendlyMentorMessage(error.message)}`;
   }
   return error instanceof Error ? error.message : 'Unable to connect. Please try again.';
 }

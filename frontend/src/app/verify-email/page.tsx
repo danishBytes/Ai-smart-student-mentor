@@ -2,6 +2,7 @@
 "use client";
 
 import { useState, FormEvent, Suspense } from "react";
+import { Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { apiRequest } from "@/lib/api";
@@ -39,7 +40,7 @@ function VerifyEmailForm() {
     }
 
     if (!/^\d{6}$/.test(otp)) {
-      setMessage("Please enter a valid 6-digit OTP.");
+      setMessage("Enter the 6-digit code from your email.");
       return;
     }
 
@@ -114,7 +115,7 @@ function VerifyEmailForm() {
 
   return (
     <form className="auth-form" onSubmit={handleVerify}>
-      <h2>Verify Your Email</h2>
+      <h2>Verify your email</h2>
 
       <p className="auth-subtitle">
         We have sent a 6-digit verification code to your email address.
@@ -206,11 +207,11 @@ export default function VerifyEmailPage() {
         <section className="auth-welcome">
           <div className="auth-welcome-content">
             <div className="auth-brand">
-              <div className="brand-mark" aria-hidden="true">T</div>
+              <div className="brand-mark" aria-hidden="true"><Sparkles size={24} strokeWidth={2} /></div>
               <span className="brand-name">Trialshopy</span>
             </div>
 
-            <h1>ONE LAST STEP!</h1>
+            <h1>One last step.</h1>
 
             <p>
               Verify your email address to activate your

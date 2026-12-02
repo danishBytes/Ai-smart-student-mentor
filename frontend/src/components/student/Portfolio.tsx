@@ -5,7 +5,7 @@ import { Download, Plus, Trash2 } from 'lucide-react';
 import { campusApi, downloadMyData, type CareerComparison, type DeclaredSkill, type Portfolio, type Project } from '@/lib/campus-api';
 import { clearSession } from '@/lib/auth';
 import { errorMessage } from '@/lib/student-api';
-import { Card, Query, buttonClass, inputClass, label } from './ui';
+import { Card, Query, buttonClass, inputClass, label, secondaryButtonClass } from './ui';
 
 const LEVELS = ['', 'beginner', 'intermediate', 'advanced'] as const;
 const blankProject: Project = { title: '', description: null, role: null, url: null, skills: [] };
@@ -33,7 +33,7 @@ function PortfolioForm({ initial }: { initial: Portfolio }) {
     } catch (error) { setFailure(errorMessage(error)); } finally { setBusy(false); }
   }
   return <Card title="Skills, projects and portfolio">
-    <p className="text-sm text-slate-600">Everything here is <strong>self-reported</strong>. It helps your mentor understand you, but measured skill levels come only from Trialshopy assessments.</p>
+    <p className="text-sm text-[var(--ink-600)]">Everything here is <strong>self-reported</strong>. It helps your mentor understand you, but measured skill levels come only from Trialshopy assessments.</p>
     <fieldset disabled={busy} className="space-y-6">
       <fieldset className="space-y-2"><legend className="font-semibold">Technical skills</legend>
         {skills.map((skill, i) => <div key={i} className="flex flex-wrap items-end gap-2">
@@ -41,10 +41,10 @@ function PortfolioForm({ initial }: { initial: Portfolio }) {
           <label>Your own estimate<select className={inputClass} value={skill.self_assessed_level ?? ''} onChange={e => setSkills(list => list.map((s, j) => j === i ? { ...s, self_assessed_level: (e.target.value || null) as DeclaredSkill['self_assessed_level'] } : s))}>{LEVELS.map(l => <option key={l} value={l}>{l ? label(l) : 'Not stated'}</option>)}</select></label>
           <button type="button" className="student-icon-button" aria-label={`Remove skill ${i + 1}`} onClick={() => setSkills(list => list.filter((_, j) => j !== i))}><Trash2 size={18} /></button>
         </div>)}
-        {skills.length < 50 && <button type="button" className={buttonClass} onClick={() => setSkills(list => [...list, { name: '', self_assessed_level: null }])}><Plus size={16} aria-hidden="true" /> Add skill</button>}
+        {skills.length < 50 && <button type="button" className={secondaryButtonClass} onClick={() => setSkills(list => [...list, { name: '', self_assessed_level: null }])}><Plus size={16} aria-hidden="true" /> Add skill</button>}
       </fieldset>
       <fieldset className="space-y-3"><legend className="font-semibold">Projects</legend>
-        {projects.map((project, i) => <div key={i} className="grid gap-2 rounded-xl border border-purple-100 p-3 sm:grid-cols-2">
+        {projects.map((project, i) => <div key={i} className="grid gap-2 item-card !p-3 sm:grid-cols-2">
           <label>Title<input className={inputClass} maxLength={120} value={project.title} onChange={e => setProjects(list => list.map((p, j) => j === i ? { ...p, title: e.target.value } : p))} /></label>
           <label>Your role<input className={inputClass} maxLength={80} value={project.role ?? ''} onChange={e => setProjects(list => list.map((p, j) => j === i ? { ...p, role: e.target.value } : p))} /></label>
           <label className="sm:col-span-2">Description<textarea className={inputClass} rows={2} maxLength={1000} value={project.description ?? ''} onChange={e => setProjects(list => list.map((p, j) => j === i ? { ...p, description: e.target.value } : p))} /></label>
@@ -52,7 +52,7 @@ function PortfolioForm({ initial }: { initial: Portfolio }) {
           <label>Skills used (comma separated)<input className={inputClass} value={project.skills.join(', ')} onChange={e => setProjects(list => list.map((p, j) => j === i ? { ...p, skills: splitList(e.target.value) } : p))} /></label>
           <button type="button" className="underline justify-self-start" onClick={() => setProjects(list => list.filter((_, j) => j !== i))}>Remove project</button>
         </div>)}
-        {projects.length < 20 && <button type="button" className={buttonClass} onClick={() => setProjects(list => [...list, { ...blankProject }])}><Plus size={16} aria-hidden="true" /> Add project</button>}
+        {projects.length < 20 && <button type="button" className={secondaryButtonClass} onClick={() => setProjects(list => [...list, { ...blankProject }])}><Plus size={16} aria-hidden="true" /> Add project</button>}
       </fieldset>
       <fieldset className="space-y-2"><legend className="font-semibold">Portfolio links</legend>
         {links.map((link, i) => <div key={i} className="flex flex-wrap items-end gap-2">
@@ -60,12 +60,12 @@ function PortfolioForm({ initial }: { initial: Portfolio }) {
           <label className="grow">Address<input className={inputClass} type="url" maxLength={2048} value={link.url} onChange={e => setLinks(list => list.map((l, j) => j === i ? { ...l, url: e.target.value } : l))} /></label>
           <button type="button" className="student-icon-button" aria-label={`Remove link ${i + 1}`} onClick={() => setLinks(list => list.filter((_, j) => j !== i))}><Trash2 size={18} /></button>
         </div>)}
-        {links.length < 10 && <button type="button" className={buttonClass} onClick={() => setLinks(list => [...list, { label: '', url: '' }])}><Plus size={16} aria-hidden="true" /> Add link</button>}
+        {links.length < 10 && <button type="button" className={secondaryButtonClass} onClick={() => setLinks(list => [...list, { label: '', url: '' }])}><Plus size={16} aria-hidden="true" /> Add link</button>}
       </fieldset>
       <label className="block">Learning interests (comma separated)<input className={inputClass} value={interests} onChange={e => setInterests(e.target.value)} /></label>
-      <label className="block">Secondary career goal first, then other interests (comma separated, up to 5)<input className={inputClass} value={roles} onChange={e => setRoles(e.target.value)} /><span className="text-xs text-slate-600">Your main target role stays in “Your information” above. The first role is your secondary career goal and contributes 8 ranking points when it matches. Other roles appear in the comparison.</span></label>
+      <label className="block">Secondary career goal first, then other interests (comma separated, up to 5)<input className={inputClass} value={roles} onChange={e => setRoles(e.target.value)} /><span className="meta">Your main career goal is set in Learner details above. The first role here is your second choice and gets a small boost in career suggestions; the others appear in the comparison.</span></label>
     </fieldset>
-    {failure && <p role="alert" className="text-red-700">{failure}</p>}<p role="status">{message}</p>
+    {failure && <p role="alert" className="status-error">{failure}</p>}<p role="status">{message}</p>
     <button className={buttonClass} disabled={busy} onClick={save}>{busy ? 'Saving…' : 'Save portfolio'}</button>
   </Card>;
 }
@@ -83,14 +83,14 @@ function ComparisonTable({ data }: { data: CareerComparison }) {
     <div className="overflow-x-auto"><table className="w-full min-w-[560px] text-left text-sm"><caption className="sr-only">Required skills met, gaps and unassessed skills per role</caption>
       <thead><tr className="text-slate-500"><th scope="col" className="py-1">Role</th><th scope="col">Required skills</th><th scope="col">Met</th><th scope="col">Measured gap</th><th scope="col">Not assessed</th></tr></thead>
       <tbody>{data.roles.map(r => <tr key={r.career_id} className="border-t border-slate-100"><th scope="row" className="py-2 font-semibold">{r.name}</th><td>{r.summary.total_skills}</td><td>{r.summary.requirement_met}</td><td>{r.summary.skill_gap}</td><td>{r.summary.no_assessment_evidence + r.summary.insufficient_evidence}</td></tr>)}</tbody></table></div>
-    {data.roles.map(r => <details key={r.career_id} className="rounded-xl border border-purple-100 p-3 text-sm"><summary className="cursor-pointer font-semibold">{r.name}: skill by skill</summary>
+    {data.roles.map(r => <details key={r.career_id} className="item-card !p-3 text-sm"><summary className="cursor-pointer font-semibold">{r.name}: skill by skill</summary>
       <ul className="mt-2 space-y-1">{r.explanation.map(e => <li key={e}>{e}</li>)}</ul>
       <div className="overflow-x-auto"><table className="mt-2 w-full min-w-[520px] text-left"><thead><tr className="text-slate-500"><th scope="col">Skill</th><th scope="col">Required</th><th scope="col">Measured</th><th scope="col">Status</th><th scope="col">You listed it</th></tr></thead>
         <tbody>{r.skills.map(s => <tr key={s.skill_id} className="border-t border-slate-100"><td className="py-1">{s.skill}</td><td>{s.required_level}</td><td>{s.measured_level ?? '—'}</td><td>{statusText[s.status] ?? label(s.status)}</td><td>{s.declared_by_student ? `Yes${s.self_assessed_level ? ` (${s.self_assessed_level}, self-reported)` : ''}` : '—'}</td></tr>)}</tbody></table></div>
     </details>)}
     {data.shared_skills.length > 0 && <p className="text-sm">Skills needed by every compared role: {data.shared_skills.join(', ')}.</p>}
-    {data.unmatched_target_roles.length > 0 && <p className="text-xs text-slate-600">Not in the career catalog: {data.unmatched_target_roles.join(', ')}.</p>}
-    <p className="text-xs text-slate-600">{data.note}</p>
+    {data.unmatched_target_roles.length > 0 && <p className="meta">Not in the career catalog: {data.unmatched_target_roles.join(', ')}.</p>}
+    <p className="meta">{data.note}</p>
   </div>;
 }
 export function CareerComparisonCard() {

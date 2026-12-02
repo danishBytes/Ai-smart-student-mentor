@@ -129,8 +129,8 @@ export function MentorChat({ id, language, readAloud, onReadAloudChange, autoSen
               <button className="mentor-send" aria-label={busy ? t.sending : t.send} title={busy ? t.sending : t.send} disabled={busy || query.loading || !!query.error || !content.trim()}>{busy ? <Loader2 size={18} className="animate-spin" aria-hidden="true" /> : <ArrowUp size={18} strokeWidth={2.4} aria-hidden="true" />}</button>
             </div>
           </div>
-          {!!input.error && <p role="alert" className="mt-2 text-sm text-red-700">{input.error}</p>}
-          {notices && <div className="mt-3 space-y-2 text-xs text-gray-600">{!input.supported && <p>{t.noVoice}</p>}<p>{t.privacy} {t.retry}</p><p>{t.progressNote}</p></div>}
+          {!!input.error && <p role="alert" className="mt-2 text-sm status-error">{input.error}</p>}
+          {notices && <div className="mt-3 space-y-2 meta">{!input.supported && <p>{t.noVoice}</p>}<p>{t.privacy} {t.retry}</p><p>{t.progressNote}</p></div>}
         </form>
       </div>
     </div>

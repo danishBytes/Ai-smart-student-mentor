@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { BookOpenCheck, Code2, Database, GraduationCap, Rocket, School } from "lucide-react";
+import { ArrowRight, BookOpenCheck, Code2, Database, GraduationCap, Rocket, School } from "lucide-react";
 import PublicLayout from "@/components/public/PublicLayout";
 import ResourceHub from "@/components/public/ResourceHub";
 import { CtaBand, PageIntro, SectionHeader } from "@/components/public/sections";
@@ -21,25 +21,25 @@ const paths = [
 export default function ResourcesPage() {
   return (
     <PublicLayout>
-      <PageIntro eyebrow="Learning hub" title="Checked resources," highlight="organised by what you want to learn."
-        description="Official documentation, open university courses and practice sites, mostly free. Signed-in learners get them recommended against their own skill gaps.">
+      <PageIntro eyebrow="Learning hub" title="Hand-picked resources," highlight="sorted by what you want to learn."
+        description="Trusted guides, open university courses and practice sites — mostly free. Once you sign in, we suggest the ones that match the skills you need next.">
         <a href="#browse" className="button-primary">Browse resources</a>
-        <a href="#paths" className="button-quiet">See learning paths</a>
+        <a href="#paths" className="button-ghost-light">See learning paths</a>
       </PageIntro>
 
-      <section id="paths" className="scroll-mt-24 bg-white pt-14 sm:pt-20">
-        <div className="mx-auto max-w-7xl px-6 sm:px-8 lg:px-10">
-          <SectionHeader eyebrow="Learning paths" title="Not sure where to start?" emphasis="Follow a path." description="Suggested sequences of topics. Your personal roadmap adapts these to your assessed level and available time." />
-          <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{paths.map(({ icon: Icon, title, audience, steps }) => <li key={title} className="rounded-2xl border border-[#e3e7ef] bg-[#fafbfd] p-5">
-            <div className="flex items-center gap-3"><span className="icon-chip"><Icon size={18} aria-hidden="true" /></span><div><h3 className="font-semibold text-[#1b2232]">{title}</h3><p className="text-xs text-[#5b6578]">{audience}</p></div></div>
-            <ol className="mt-4 flex flex-wrap items-center gap-1.5 text-xs font-medium text-[#344054]">{steps.map((step, i) => <li key={step} className="flex items-center gap-1.5"><span className="rounded-full border border-[#ddd3f6] bg-white px-2.5 py-1">{i + 1}. {step}</span>{i < steps.length - 1 && <span aria-hidden="true" className="text-[#8a93a5]">→</span>}</li>)}</ol>
+      <section id="paths" className="mk-section is-tight scroll-mt-20">
+        <div className="mk-container">
+          <SectionHeader eyebrow="Learning paths" title="Not sure where to start?" emphasis="Follow a path." description="Suggested topic sequences. Your personal roadmap adapts these to your level and the time you have." />
+          <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{paths.map(({ icon: Icon, title, audience, steps }) => <li key={title} className="path-card">
+            <div className="flex items-center gap-3"><span className="mk-icon"><Icon size={18} aria-hidden="true" /></span><div><h3 className="mk-h3 !text-base">{title}</h3><p className="text-[13px] text-[var(--ink-500)]">{audience}</p></div></div>
+            <ol className="path-steps">{steps.map((step, i) => <li key={step}><span>{i + 1}. {step}</span>{i < steps.length - 1 && <ArrowRight size={13} aria-hidden="true" className="text-[var(--ink-400)]" />}</li>)}</ol>
           </li>)}</ul>
         </div>
       </section>
 
       <ResourceHub />
 
-      <CtaBand title="Get resources picked" emphasis="for your gaps." description="Take a diagnostic and Trialshopy recommends what to study next, in order, with time estimates that fit your week."
+      <CtaBand title="Get resources picked" emphasis="for your gaps." description="Take a short quiz and Trialshopy recommends what to study next, in order, with time estimates that fit your week."
         primary={{ href: "/register", label: "Create my account" }} secondary={{ href: "/login", label: "I already have an account" }} />
     </PublicLayout>
   );

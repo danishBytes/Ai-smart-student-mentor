@@ -11,13 +11,13 @@ test('admin registers a kiosk, the kiosk reports a heartbeat, and the dashboard 
   await page.getByLabel('Kiosk name').fill('Library ground floor');
   await page.getByLabel('Location').fill('Central library');
   await page.getByRole('button', { name: 'Register kiosk' }).click();
-  const notice = page.getByRole('alert').filter({ hasText: 'Device token (shown once)' });
+  const notice = page.getByRole('alert').filter({ hasText: 'Kiosk setup link (shown once)' });
   await expect(notice).toBeVisible();
   const path = (await notice.locator('code').innerText()).trim();
   expect(path).toMatch(/^\/kiosk#device=kd_/);
   await expect(page.getByRole('cell', { name: /Library ground floor/ })).toBeVisible();
   await expect(page.getByText('never seen', { exact: true })).toBeVisible();
-  await expect(page.getByText(/Server readiness/)).toBeVisible();
+  await expect(page.getByText(/System status/)).toBeVisible();
   await expect(page.getByText(/database: ok/)).toBeVisible();
 
   const device = await browser.newContext({ viewport: { width: 1920, height: 1080 } });

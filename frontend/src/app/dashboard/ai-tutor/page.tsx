@@ -6,8 +6,9 @@ import { studentApi } from '@/lib/student-api';
 import { Empty, Failure, Loading, inputClass, useQuery } from '@/components/student/ui';
 import { MentorChat, MentorInfo } from '@/components/student/MentorChat';
 import { mentorLanguageName, voiceOf, type MentorLanguage } from '@/lib/voice';
+import { friendlyMentorMessage } from '@/lib/plain-language';
 
-const languageNote = 'Hindi and Hinglish answers depend on the configured AI model and may be less accurate than English.';
+const languageNote = 'Hindi and Hinglish answers may be a little less accurate than English.';
 
 function MentorPage() {
   const status = useQuery(studentApi.mentorStatus);
@@ -70,14 +71,14 @@ function MentorPage() {
       </div>
     </header>
 
-    {cold && <div className="mentor-thread w-full pt-3"><div role="status" data-model-state={status.data!.model_state ?? undefined} className="mentor-banner"><p>{status.data!.message}</p><button type="button" className="button-secondary" onClick={status.reload}>Check again</button></div></div>}
+    {cold && <div className="mentor-thread w-full pt-3"><div role="status" data-model-state={status.data!.model_state ?? undefined} className="mentor-banner"><p>{friendlyMentorMessage(status.data!.message)}</p><button type="button" className="button-secondary" onClick={status.reload}>Check again</button></div></div>}
     {!!error && !historyOpen && <div className="mentor-thread w-full pt-3"><Failure error={error} /></div>}
 
     <div className="mentor-body">
       {busy ? <div className="mentor-thread w-full pt-6"><Loading text="Creating your conversation…" /></div>
         : active ? <MentorChat key={active} id={active} language={language} readAloud={readAloud} onReadAloudChange={setReadAloud} />
         : query.loading ? <div className="mentor-thread w-full pt-6"><Loading /></div>
-        : <div className="mentor-start"><span className="mentor-mark" aria-hidden="true"><Sparkles size={24} /></span><h2>How can I help you learn today?</h2><p>Select a conversation or create one to start.</p><button type="button" className="student-button" onClick={() => void create('')}><Plus size={17} aria-hidden="true" />Start a conversation</button></div>}
+        : <div className="mentor-start"><span className="mentor-mark" aria-hidden="true"><Sparkles size={24} /></span><h2>How can I help you learn today?</h2><p>Start a new conversation, or pick up an earlier one from your chat history.</p><button type="button" className="student-button" onClick={() => void create('')}><Plus size={17} aria-hidden="true" />Start a conversation</button></div>}
     </div>
 
     <div className={`mentor-scrim ${historyOpen ? 'is-open' : ''}`} aria-hidden="true" onClick={() => setHistoryOpen(false)} />

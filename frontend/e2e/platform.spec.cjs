@@ -60,8 +60,8 @@ test('admin manages resource and student cannot enter admin', async ({ page }) =
   await expect(page).toHaveURL(/admin$/);
   await page.getByRole('button', { name: 'Resources', exact: true }).click();
   const title = `Browser catalog check ${Date.now()}`;
-  await page.getByLabel('title', { exact: true }).fill(title);
-  await page.getByLabel('url', { exact: true }).fill('https://docs.python.org/3/tutorial/');
+  await page.getByLabel('Title', { exact: true }).fill(title);
+  await page.getByLabel(/^Link/).fill('https://docs.python.org/3/tutorial/');
   await page.getByRole('button', { name: 'Save record', exact: true }).click();
   await expect(page.getByRole('status').filter({ hasText: /^Saved\.$/ })).toBeVisible();
   await expect(page.getByRole('button', { name: new RegExp(title) })).toBeVisible();
@@ -76,11 +76,11 @@ test('admin manages resource and student cannot enter admin', async ({ page }) =
 test('admin sees Mentor readiness and previews catalog knowledge sync', async ({ page }) => {
   await login(page, 'admin');
   await page.getByRole('button', { name: 'Mentor documents', exact: true }).click();
-  await expect(page.getByText('Provider configured: no')).toBeVisible();
+  await expect(page.getByText('AI service connected: no')).toBeVisible();
   await page.getByRole('button', { name: 'Preview catalog sync', exact: true }).click();
   await expect(page.getByRole('status').filter({ hasText: /^Preview: [1-9]\d* new, 0 updated, 0 unchanged, 0 deactivated\.$/ })).toBeVisible();
   // The browser backend has no provider, so a real sync must fail honestly instead of saving unindexed documents.
   await page.getByRole('button', { name: 'Sync catalog to Mentor', exact: true }).click();
   await expect(page.getByRole('alert').filter({ hasText: 'The AI Mentor is switched off.' })).toBeVisible();
-  await expect(page.getByText(/Active documents: 0/)).toBeVisible();
+  await expect(page.getByText(/Approved documents: 0/)).toBeVisible();
 });

@@ -145,7 +145,7 @@ export function LearnerOnboarding({ profile, sessionId }: { profile: Profile | n
             <div className="sm:col-span-2"><Field id="bio" label="Anything else your mentor should know?" error={errors.bio} help="Kept in your profile; not sent to the AI model."><textarea {...text('bio', { rows: 3, maxLength: 2000 })} /></Field></div>
           </div>}
         </fieldset>
-        {failure && <p role="alert" className="rounded-xl bg-red-50 p-3 text-red-800">{failure} Your entered values are still here.</p>}
+        {failure && <p role="alert" className="inline-note !block" data-tone="danger">{failure} Your entered values are still here.</p>}
         <p role="status" className="text-sm text-[var(--ts-primary)]">{busy ? 'Saving your profile…' : message}</p>
         <div className="flex flex-wrap justify-between gap-3"><button type="button" className={secondaryButtonClass} disabled={busy || step === 0} onClick={() => { setStep(s => s - 1); setFailure(''); }}>Back</button>
           <div className="flex flex-wrap gap-3"><button type="button" className={secondaryButtonClass} disabled={busy || !type} onClick={() => void save('draft')}>Save and finish later</button><button type="submit" className={buttonClass} disabled={busy}>{step === 3 ? 'Finish and go to my dashboard' : 'Continue'}</button></div></div>

@@ -55,7 +55,7 @@ test('every student workspace page fits a phone screen and has one main heading'
 test('staff portal navigation works on a phone and keeps one sign-out control', async ({ page }) => {
   await page.setViewportSize(PHONE);
   await login(page, 'faculty');
-  await expect(page.getByRole('heading', { name: 'Faculty mentor portal' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Assigned learners' })).toBeVisible();
   await expect(page.getByText('Faculty mentor', { exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Academic data', exact: true })).toBeHidden();
   await page.getByRole('button', { name: 'Open navigation' }).click();

@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
-import { BookOpen, CameraOff, Expand, GraduationCap, LogOut, Route, ShieldCheck, Sparkles, Headphones } from 'lucide-react';
+import { CameraOff, Expand, GraduationCap, LogOut, Route, ShieldCheck, Sparkles, Headphones } from 'lucide-react';
 import { apiRequest } from '@/lib/api';
 import { getSession, logout, saveSession, type LoginResponse } from '@/lib/auth';
 import { campusApi, institution, type AcademicSummary } from '@/lib/campus-api';
@@ -81,7 +81,7 @@ function RoadmapPanel({ t }: { t: typeof T.en }) {
   if (!summary) return <p role="status">…</p>;
   const roadmap = summary.active_roadmap;
   if (!roadmap) return <div className="kiosk-panel"><p>{t.noRoadmap}</p><button className="kiosk-button" disabled={busy} onClick={async () => { setBusy(true); try { await studentApi.generateRoadmap(); await load(); } catch (e) { setError(errorMessage(e)); } finally { setBusy(false); } }}>{busy ? t.generating : t.generate}</button></div>;
-  return <div className="kiosk-roadmap"><div className="kiosk-panel"><h2 className="text-xl font-semibold">{roadmap.title}</h2><p className="text-sm">v{roadmap.version}{roadmap.review_on ? ` · ${t.review} ${roadmap.review_on}` : ''}</p><ol className="mt-3 space-y-2">{[...roadmap.milestones].sort((a, b) => a.position - b.position).slice(0, 6).map(m => <li key={m.id}><strong>{m.position}. {m.title}</strong><span className="block text-sm text-slate-600">{m.status.replaceAll('_', ' ')}{m.scheduled_start_week !== null ? ` · W${m.scheduled_start_week}–${m.scheduled_end_week}` : ''}</span></li>)}</ol></div><ShareRoadmap channel="kiosk" /></div>;
+  return <div className="kiosk-roadmap"><div className="kiosk-panel"><h2 className="text-xl font-semibold">{roadmap.title}</h2><p className="text-sm">v{roadmap.version}{roadmap.review_on ? ` · ${t.review} ${roadmap.review_on}` : ''}</p><ol className="mt-3 space-y-2">{[...roadmap.milestones].sort((a, b) => a.position - b.position).slice(0, 6).map(m => <li key={m.id}><strong>{m.position}. {m.title}</strong><span className="block text-sm text-[var(--ink-600)]">{m.status.replaceAll('_', ' ')}{m.scheduled_start_week !== null ? ` · W${m.scheduled_start_week}–${m.scheduled_end_week}` : ''}</span></li>)}</ol></div><ShareRoadmap channel="kiosk" /></div>;
 }
 
 export default function Kiosk() {
@@ -172,7 +172,7 @@ export default function Kiosk() {
   }
 
   return <div className="kiosk" lang={language === 'hi' ? 'hi' : 'en'}>
-    <header className="kiosk-header"><div className="flex items-center gap-3"><span className="brand-mark"><BookOpen size={24} /></span><strong className="text-xl">Trialshopy</strong></div>
+    <header className="kiosk-header"><div className="flex items-center gap-3"><span className="brand-mark"><Sparkles size={22} /></span><strong className="text-xl">Trialshopy</strong></div>
       <div className="flex flex-wrap items-center gap-3 text-sm"><span className="kiosk-indicator"><CameraOff size={18} aria-hidden="true" />{t.camera}</span><button className="kiosk-ghost" onClick={() => document.documentElement.requestFullscreen?.().catch(() => undefined)}><Expand size={18} aria-hidden="true" />{t.fullscreen}</button>{step === 'session' && <button className="kiosk-ghost is-end" onClick={() => setConfirmEnd(true)}><LogOut size={18} aria-hidden="true" />{t.end}</button>}</div></header>
 
     {step === 'welcome' && <main className="kiosk-center"><Sparkles size={56} className="text-purple-700" aria-hidden="true" /><h1>{t.welcome}</h1><p className="kiosk-lead">{t.welcomeBody}</p>
@@ -181,13 +181,13 @@ export default function Kiosk() {
 
     {step === 'consent' && <main className="kiosk-center"><ShieldCheck size={48} className="text-emerald-700" aria-hidden="true" /><h1>{t.privacyTitle}</h1><ul className="kiosk-privacy">{t.privacy.map(p => <li key={p}>{p}</li>)}</ul><div className="flex flex-wrap justify-center gap-4"><button className="kiosk-button" onClick={() => setStep('signin')}>{t.agree}</button><button className="kiosk-ghost is-large" onClick={() => setStep('welcome')}>{t.decline}</button></div></main>}
 
-    {step === 'signin' && <main className="kiosk-center"><h1>{t.signIn}</h1><form className="kiosk-form" onSubmit={signIn} autoComplete="off"><label htmlFor="kiosk-email">{t.email}</label><input id="kiosk-email" type="email" required autoComplete="off" value={form.email} onChange={e => setForm(f => ({ ...f, email: e.target.value }))} disabled={busy} /><label htmlFor="kiosk-password">{t.password}</label><input id="kiosk-password" type="password" required autoComplete="off" value={form.password} onChange={e => setForm(f => ({ ...f, password: e.target.value }))} disabled={busy} />{message && <p role="alert" className="kiosk-alert">{message}</p>}<div className="flex flex-wrap gap-4"><button className="kiosk-button" disabled={busy}>{busy ? t.signingIn : t.signInButton}</button><button type="button" className="kiosk-ghost is-large" onClick={() => void endSession(false)}>{t.decline}</button></div><p className="text-sm text-slate-600">{t.otherSignIn}</p></form></main>}
+    {step === 'signin' && <main className="kiosk-center"><h1>{t.signIn}</h1><form className="kiosk-form" onSubmit={signIn} autoComplete="off"><label htmlFor="kiosk-email">{t.email}</label><input id="kiosk-email" type="email" required autoComplete="off" value={form.email} onChange={e => setForm(f => ({ ...f, email: e.target.value }))} disabled={busy} /><label htmlFor="kiosk-password">{t.password}</label><input id="kiosk-password" type="password" required autoComplete="off" value={form.password} onChange={e => setForm(f => ({ ...f, password: e.target.value }))} disabled={busy} />{message && <p role="alert" className="kiosk-alert">{message}</p>}<div className="flex flex-wrap gap-4"><button className="kiosk-button" disabled={busy}>{busy ? t.signingIn : t.signInButton}</button><button type="button" className="kiosk-ghost is-large" onClick={() => void endSession(false)}>{t.decline}</button></div><p className="text-sm text-[var(--ink-600)]">{t.otherSignIn}</p></form></main>}
 
     {step === 'session' && <main className="kiosk-session"><h1 className="text-3xl font-semibold">{t.hello}, {name}</h1>
       <nav className="kiosk-tabs" aria-label="Kiosk sections">{([['summary', t.summary, GraduationCap], ['mentor', t.mentor, Sparkles], ['roadmap', t.roadmap, Route]] as const).map(([key, text, Icon]) => <button key={key} aria-pressed={panel === key} onClick={() => key === 'mentor' ? void openMentor() : setPanel(key)}><Icon size={22} aria-hidden="true" />{text}</button>)}</nav>
       {message && <p role="alert" className="kiosk-alert">{message}</p>}
       {panel === 'summary' && <AcademicPanel t={t} />}
-      {panel === 'mentor' && <div className="kiosk-panel"><p className="mb-3 flex items-center gap-2 text-sm text-slate-600"><Headphones size={18} aria-hidden="true" />{t.headset}</p>{conversation ? <MentorChat id={conversation} language={language} readAloud={readAloud} onReadAloudChange={setReadAloud} notices /> : <p role="status">…</p>}</div>}
+      {panel === 'mentor' && <div className="kiosk-panel"><p className="mb-3 flex items-center gap-2 text-sm text-[var(--ink-600)]"><Headphones size={18} aria-hidden="true" />{t.headset}</p>{conversation ? <MentorChat id={conversation} language={language} readAloud={readAloud} onReadAloudChange={setReadAloud} notices /> : <p role="status">…</p>}</div>}
       {panel === 'roadmap' && <RoadmapPanel t={t} />}
     </main>}
 

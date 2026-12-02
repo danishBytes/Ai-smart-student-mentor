@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import PublicLayout from "@/components/public/PublicLayout";
+import LegalPage, { type LegalSection } from "@/components/public/LegalPage";
 
 export const metadata: Metadata = {
   title: "Privacy Policy | Trialshopy",
@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 
 // Plain-language description of what the software actually does. Keep it in step with
 // SECURITY_AND_PRIVACY.md and DEPLOYMENT_SETTINGS.md (service providers) when either changes.
-const sections: { title: string; body: (string | string[])[] }[] = [
+const sections: LegalSection[] = [
   {
     title: "What we store",
     body: [[
@@ -98,29 +98,6 @@ const sections: { title: string; body: (string | string[])[] }[] = [
 ];
 
 export default function PrivacyPage() {
-  return (
-    <PublicLayout>
-      <section className="mx-auto max-w-4xl px-6 py-24">
-        <p className="text-sm font-bold uppercase tracking-widest text-[#5b3cc4]">LEGAL</p>
-        <h1 className="mt-4 text-4xl font-extrabold text-slate-950">Privacy Policy</h1>
-        <p className="mt-4 text-sm text-slate-500">Last updated 1 December 2026</p>
-        <p className="mt-6 leading-8 text-slate-600">
-          This page explains, in plain language, what information Trialshopy keeps about students, who
-          processes it, and the choices you have.
-        </p>
-        <p className="mt-4 rounded-lg bg-amber-50 p-4 text-sm text-slate-700">
-          This notice describes how the software works. Your institution must review and approve it, including
-          the retention periods and privacy contact, before launch.
-        </p>
-        {sections.map(section => (
-          <div key={section.title} className="mt-10">
-            <h2 className="text-2xl font-bold text-slate-950">{section.title}</h2>
-            {section.body.map((part, index) => Array.isArray(part)
-              ? <ul key={index} className="mt-4 list-disc space-y-2 pl-6 leading-7 text-slate-600">{part.map(item => <li key={item}>{item}</li>)}</ul>
-              : <p key={index} className="mt-4 leading-8 text-slate-600">{part}</p>)}
-          </div>
-        ))}
-      </section>
-    </PublicLayout>
-  );
+  return <LegalPage eyebrow="Privacy" title="Privacy notice" updated="1 December 2026" sections={sections}
+    intro="In plain language: what information Trialshopy keeps about you, who helps us process it, and the choices you have." />;
 }

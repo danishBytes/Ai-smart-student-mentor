@@ -89,7 +89,7 @@ test('student academics, report, QR link, PDF and human support', async ({ page,
 test('faculty sees the request and the shared report; students cannot use staff APIs', async ({ page }) => {
   await login(page, 'faculty');
   await page.getByRole('button', { name: 'Support queue', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Faculty mentor portal' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Support queue' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Audit log' })).toHaveCount(0);
   await expect(page.getByText(/Your departments: CSE/)).toBeVisible();
   await expect(page.getByText('I would like help planning Data Structures revision.')).toBeVisible();
@@ -172,7 +172,7 @@ test('skip link and login styles do not displace the student sidebar', async ({ 
   await login(page, 'student'); // Loads the auth page stylesheet first, then navigates client-side.
   await expect(page.getByRole('heading', { name: /Welcome back/ })).toBeVisible();
   const mark = await page.locator('.student-brand .brand-mark').boundingBox();
-  expect(Math.round(mark.width)).toBe(38);
+  expect(Math.round(mark.width)).toBe(34);
   const before = await page.getByRole('link', { name: 'Dashboard', exact: true }).boundingBox();
   await page.keyboard.press('Tab');
   await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused();

@@ -97,6 +97,7 @@ function harness(file, overrides = {}) {
     if(name === '@/components/student/access') return {StudentGate: 'StudentGate'};
     if(name === '@/lib/student-api') return {studentApi,errorMessage,safeUrl};
     if(name === 'lucide-react') return {};
+    if(name === '@/lib/plain-language') return {plainSentences:items => items,plainTitle:title => title,friendlyMentorMessage:text => text};
     throw new Error(name);
   }});
   return {exports,effects,redirects,render(fn = exports.default,props = {}) {cursor=0;return fn(props);}};

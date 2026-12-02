@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { Eye, EyeOff, ShieldCheck } from "lucide-react";
+import { Eye, EyeOff, ShieldCheck, Sparkles } from "lucide-react";
 import { apiRequest } from "@/lib/api";
 import { getSession, homeFor, isStaff, logout, saveSession, validateSession, watchSession, type LoginResponse, type Session } from "@/lib/auth";
 import { passwordProblems } from "@/lib/staff";
@@ -56,8 +56,8 @@ export default function StaffChangePasswordPage() {
       <div className="auth-layout login-layout">
         <section className="auth-welcome">
           <div className="auth-welcome-content">
-            <div className="auth-brand"><div className="brand-mark" aria-hidden="true">T</div><span className="brand-name">Trialshopy</span></div>
-            <h1>{forced ? "SET YOUR PASSWORD" : "CHANGE PASSWORD"}</h1>
+            <div className="auth-brand"><div className="brand-mark" aria-hidden="true"><Sparkles size={24} strokeWidth={2} /></div><span className="brand-name">Trialshopy</span></div>
+            <h1>{forced ? "Set your password" : "Change your password"}</h1>
             <p>{forced ? "You signed in with a temporary password. Choose your own before using the staff portal." : "Changing your password signs you out on every other device."}</p>
           </div>
         </section>

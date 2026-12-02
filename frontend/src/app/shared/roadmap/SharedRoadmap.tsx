@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { BookOpen, Download, CheckCircle2, Circle, Clock } from 'lucide-react';
+import { Sparkles, Download, CheckCircle2, Circle, Clock } from 'lucide-react';
 import { downloadSharedRoadmap, sharedRoadmap } from '@/lib/campus-api';
 import { errorMessage } from '@/lib/student-api';
 
@@ -45,21 +45,21 @@ export default function SharedRoadmap() {
   }, []);
   const data = state.data;
   return <main className="shared-roadmap">
-    <header><span className="brand-mark"><BookOpen size={20} /></span><strong>Trialshopy</strong><span className="text-sm text-slate-500">Shared roadmap</span></header>
+    <header><span className="brand-mark"><Sparkles size={18} /></span><strong>Trialshopy</strong><span className="text-sm text-[var(--ink-500)]">Shared roadmap</span></header>
     {!data && <h1 className="text-2xl font-semibold">{state.loading ? 'Opening a shared roadmap' : 'This roadmap link cannot be opened'}</h1>}
     {state.loading && <p role="status" className="student-loading"><span><span className="student-spinner" />Opening the shared roadmap…</span></p>}
     {state.error && <div role="alert" className="failure"><div className="space-y-2"><p>{state.error}</p><p className="text-sm">Shared links expire and can be revoked by the student at any time. Only the student can create a new one.</p><Link className="link-button" href="/login">Sign in to Trialshopy</Link></div></div>}
     {data && <>
-      <section className="space-y-2"><p className="student-kicker">{data.student_first_name ? `${data.student_first_name}’s plan` : 'Learning plan'} · {data.plan_reference}</p><h1 className="text-2xl font-semibold">{data.roadmap.title}</h1><p className="text-sm text-slate-600">Version {data.roadmap.version} · {label(data.roadmap.status)}{data.roadmap.review_on ? ` · Review on ${data.roadmap.review_on}` : ''}</p>{!data.is_current_version && <p className="rounded-lg bg-amber-50 p-3 text-sm">A newer version of this plan exists. This is the version that was shared.</p>}<p className="text-xs text-slate-500">Link expires {new Date(data.expires_at).toLocaleString()}. {data.notice}</p></section>
+      <section className="space-y-2"><p className="student-kicker">{data.student_first_name ? `${data.student_first_name}’s plan` : 'Learning plan'} · {data.plan_reference}</p><h1 className="text-2xl font-semibold">{data.roadmap.title}</h1><p className="text-sm text-[var(--ink-600)]">Version {data.roadmap.version} · {label(data.roadmap.status)}{data.roadmap.review_on ? ` · Review on ${data.roadmap.review_on}` : ''}</p>{!data.is_current_version && <p className="inline-note !block" data-tone="warning">A newer version of this plan exists. This is the version that was shared.</p>}<p className="meta">Link expires {new Date(data.expires_at).toLocaleString()}. {data.notice}</p></section>
       <button className="student-button inline-flex items-center gap-2" disabled={busy} onClick={async () => { setBusy(true); try { await downloadSharedRoadmap(token); } catch (e) { setState(s => ({ ...s, error: errorMessage(e) })); } finally { setBusy(false); } }}><Download size={18} aria-hidden="true" />{busy ? 'Preparing PDF…' : 'Download as PDF'}</button>
-      {!data.roadmap.milestones.length && <p className="rounded-xl bg-slate-50 p-4">This plan has no milestones yet: {label(data.roadmap.status)}.</p>}
-      <ol className="space-y-4">{[...data.roadmap.milestones].sort((a, b) => a.position - b.position).map(m => <li key={m.position} className="rounded-xl border border-slate-200 bg-white p-4">
-        <div className="flex items-start gap-3">{m.status === 'completed' ? <CheckCircle2 className="mt-1 shrink-0 text-emerald-700" size={20} aria-label="Completed" /> : <Circle className="mt-1 shrink-0 text-slate-400" size={20} aria-label={label(m.status)} />}<div className="min-w-0 space-y-1"><h2 className="font-semibold">{m.position}. {m.title}</h2><p className="text-sm text-slate-600">{label(m.status)}{m.scheduled_start_week !== null ? ` · Weeks ${m.scheduled_start_week}–${m.scheduled_end_week}` : ''}{m.estimated_effort_minutes ? ` · about ${Math.round(m.estimated_effort_minutes / 60 * 10) / 10} hours` : ''}</p>
+      {!data.roadmap.milestones.length && <p className="soft-panel">This plan has no milestones yet: {label(data.roadmap.status)}.</p>}
+      <ol className="space-y-4">{[...data.roadmap.milestones].sort((a, b) => a.position - b.position).map(m => <li key={m.position} className="item-card">
+        <div className="flex items-start gap-3">{m.status === 'completed' ? <CheckCircle2 className="mt-1 shrink-0 text-emerald-700" size={20} aria-label="Completed" /> : <Circle className="mt-1 shrink-0 text-slate-400" size={20} aria-label={label(m.status)} />}<div className="min-w-0 space-y-1"><h2 className="font-semibold">{m.position}. {m.title}</h2><p className="text-sm text-[var(--ink-600)]">{label(m.status)}{m.scheduled_start_week !== null ? ` · Weeks ${m.scheduled_start_week}–${m.scheduled_end_week}` : ''}{m.estimated_effort_minutes ? ` · about ${Math.round(m.estimated_effort_minutes / 60 * 10) / 10} hours` : ''}</p>
           {m.skills.length > 0 && <p className="text-sm">Skills: {m.skills.join(', ')}</p>}
           {m.resources.map(r => <p key={r.id} className="text-sm"><Clock size={14} className="mr-1 inline" aria-hidden="true" />{r.title} · {r.progress.percent}% reported</p>)}
-          {m.why && <p className="text-xs text-slate-500">Why: {m.why}</p>}</div></div>
+          {m.why && <p className="meta">Why: {m.why}</p>}</div></div>
       </li>)}</ol>
-      <p className="text-xs text-slate-500">Progress shown here is self-reported by the student. Sign in to Trialshopy to update it.</p>
+      <p className="meta">Progress shown here is self-reported by the student. Sign in to Trialshopy to update it.</p>
     </>}
   </main>;
 }

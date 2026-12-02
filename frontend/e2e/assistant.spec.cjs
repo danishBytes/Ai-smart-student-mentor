@@ -48,7 +48,7 @@ test('super admin verifies a document through the assistant only after confirmin
   await ask(page, 'कितने छात्र सक्रिय हैं?');
   await expect(page.getByText('पूरे प्लेटफ़ॉर्म का मौजूदा सारांश यह है।')).toBeVisible();
   await ask(page, 'Show the pending verification queue');
-  const item = page.locator('li.rounded').filter({ hasText: TITLE });
+  const item = page.locator('li.item-card').filter({ hasText: TITLE });
   await expect(item).toBeVisible();
   await expect(item.getByText('Allowed file type')).toBeVisible();
   await item.getByRole('button', { name: 'Verify', exact: true }).click();

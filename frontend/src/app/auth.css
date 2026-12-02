@@ -8,17 +8,17 @@
  */
 
 .auth-page {
-  --auth-bg: #100B1D;
-  --auth-deep: #080611;
-  --auth-accent: #A78BFA;
+  --auth-bg: #0d0b26;
+  --auth-deep: #07061a;
+  --auth-accent: #bdb4fe;
   --auth-text: #FFFFFF;
-  --auth-soft: #E9E3F5;
-  --auth-muted: #AFA5C3;
-  --auth-faint: #817791;
-  --auth-line: #625675;
-  --auth-error: #FDA4AF;
-  --auth-success: #86EFAC;
-  --auth-panel: linear-gradient(135deg, #7C3AED, #5420A8 65%, #32116F);
+  --auth-soft: #e9e7ff;
+  --auth-muted: #a9a6c9;
+  --auth-faint: #7d7aa3;
+  --auth-line: #3a3566;
+  --auth-error: #fda29b;
+  --auth-success: #75e0a7;
+  --auth-panel: radial-gradient(90% 70% at 20% 10%, rgba(255, 255, 255, .16), transparent 55%), radial-gradient(70% 60% at 90% 100%, rgba(21, 183, 158, .35), transparent 60%), linear-gradient(140deg, #7a5af8 0%, #6938ef 40%, #4a1fb8 75%, #22105c 100%);
   width: 100%;
   min-height: 100vh;
   min-height: 100svh;
@@ -36,8 +36,8 @@
 
 /* Staff sign-in keeps the same layout with a cooler indigo panel, so the two are never confused. */
 .auth-page.staff-auth {
-  --auth-accent: #93C5FD;
-  --auth-panel: linear-gradient(135deg, #1E3A8A, #312E81 60%, #1E1B4B);
+  --auth-accent: #a5c8ff;
+  --auth-panel: radial-gradient(90% 70% at 20% 10%, rgba(255, 255, 255, .14), transparent 55%), radial-gradient(70% 60% at 90% 100%, rgba(21, 183, 158, .28), transparent 60%), linear-gradient(140deg, #2e5bd8 0%, #3730a3 50%, #1e1b4b 100%);
 }
 
 .auth-page .auth-layout {
@@ -135,9 +135,9 @@
   border-radius: 17px;
   display: grid;
   place-items: center;
-  /* globals.css gives every .brand-mark an !important gradient; the original sign-in design uses a white tile. */
+  /* The sign-in design uses a white tile instead of the workspace gradient mark. */
   background: #fff !important;
-  color: #6955E8;
+  color: #6938ef;
   font-size: 32px;
   font-weight: 900;
   box-shadow: 0 8px 25px rgba(0, 0, 0, .2);
@@ -148,18 +148,18 @@
 }
 
 .auth-page .brand-name {
-  font-size: clamp(25px, 3vw, 34px);
-  font-weight: 800;
-  letter-spacing: .5px;
+  font-size: clamp(24px, 2.6vw, 30px);
+  font-weight: 650;
+  letter-spacing: -.03em;
   white-space: nowrap;
 }
 
 .auth-page .auth-welcome h1 {
-  font-size: clamp(36px, 4vw, 56px);
-  font-weight: 800;
-  line-height: 1.15;
+  font-size: clamp(36px, 4vw, 54px);
+  font-weight: 650;
+  line-height: 1.05;
   margin: 0 0 22px;
-  letter-spacing: -1px;
+  letter-spacing: -.035em;
   overflow-wrap: break-word;
 }
 
@@ -167,7 +167,7 @@
   max-width: 390px;
   font-size: clamp(15px, 1.3vw, 18px);
   line-height: 1.9;
-  color: #E9D5FF;
+  color: rgba(255, 255, 255, .82);
   margin: 0;
 }
 
@@ -208,6 +208,7 @@
   justify-content: center;
   align-items: center;
   padding: clamp(30px, 6vw, 90px);
+  background-image: radial-gradient(60% 50% at 30% 20%, rgba(122, 90, 248, .18), transparent 70%), radial-gradient(40% 40% at 80% 90%, rgba(21, 183, 158, .08), transparent 70%);
 }
 
 .auth-page .login-layout .auth-form-panel {
@@ -221,9 +222,10 @@
 }
 
 .auth-page .auth-form h2 {
-  font-size: clamp(32px, 3vw, 42px);
-  font-weight: 800;
-  margin: 0 0 12px;
+  font-size: clamp(30px, 2.8vw, 38px);
+  font-weight: 650;
+  letter-spacing: -.03em;
+  margin: 0 0 10px;
 }
 
 .auth-page .auth-subtitle {
@@ -357,12 +359,12 @@
   margin-top: 12px;
   border: 1px solid var(--auth-accent);
   border-radius: 35px;
-  background: linear-gradient(100deg, #7C3AED, #5420A8);
+  background: linear-gradient(180deg, #7a5af8, #6938ef);
   color: #fff;
-  font-size: 16px;
-  font-weight: 700;
+  font-size: 15.5px;
+  font-weight: 650;
   cursor: pointer;
-  box-shadow: 0 8px 25px rgba(124, 58, 237, .25);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), 0 12px 30px -10px rgba(105, 56, 239, .7);
   transition: transform .3s, box-shadow .3s;
   display: inline-flex;
   align-items: center;
@@ -371,13 +373,13 @@
 }
 
 .auth-page.staff-auth .auth-button {
-  background: linear-gradient(100deg, #2563EB, #3730A3);
-  box-shadow: 0 8px 25px rgba(37, 99, 235, .25);
+  background: linear-gradient(180deg, #3b6fe8, #3730a3);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), 0 12px 30px -10px rgba(59, 111, 232, .6);
 }
 
 .auth-page .auth-button:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 12px 30px rgba(124, 58, 237, .45);
+  transform: translateY(-2px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), 0 18px 36px -12px rgba(105, 56, 239, .85);
 }
 
 .auth-page .auth-button:disabled {
@@ -410,7 +412,7 @@
   content: "";
   flex: 1;
   height: 1px;
-  background: #2D2440;
+  background: rgba(255, 255, 255, .1);
 }
 
 .auth-page .auth-link,
@@ -430,7 +432,7 @@
 .auth-page .auth-switch {
   margin-top: 30px;
   text-align: center;
-  color: #B5ABC7;
+  color: var(--auth-muted);
   font-size: 14px;
   line-height: 1.8;
 }

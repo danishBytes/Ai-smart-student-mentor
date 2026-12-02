@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, FormEvent, Suspense } from "react";
+import { Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { apiRequest } from "@/lib/api";
@@ -104,7 +105,7 @@ function LoginForm() {
       <h2>Login</h2>
 
       <p className="auth-subtitle">
-        Enter your credentials to access your account.
+        Sign in to pick up where you left off.
       </p>
 
       <div className="auth-field">
@@ -160,9 +161,9 @@ function LoginForm() {
             type="checkbox"
             checked={rememberMe}
             onChange={(e) => setRememberMe(e.target.checked)}
-            className="h-4 w-4 accent-[#A78BFA]"
+            className="h-4 w-4 accent-[#9b8afb]"
           />
-          <span className="text-sm text-[#B5ABC7]">Remember me</span>
+          <span className="text-sm text-[#a9a6c9]">Remember me</span>
         </label>
 
         <Link
@@ -186,7 +187,7 @@ function LoginForm() {
             if (credentialResponse.credential) {
               handleGoogleLogin(credentialResponse.credential);
             } else {
-              setMessage("Google did not return an ID token.");
+              setMessage("Google sign-in didn’t finish. Please try again.");
             }
           }}
           onError={() => {
@@ -215,7 +216,7 @@ function LoginForm() {
         <br />
         <Link href="/register">Create Account</Link>
         <br />
-        <span className="text-xs">Faculty or administrator? <Link href="/staff/login">Administration Login</Link></span>
+        <span className="text-xs">Faculty or administrator? <Link href="/staff/login">Staff sign-in</Link></span>
       </div>
     </form>
   );
@@ -228,11 +229,11 @@ export default function LoginPage() {
         <section className="auth-welcome">
           <div className="auth-welcome-content">
             <div className="auth-brand">
-              <div className="brand-mark" aria-hidden="true">T</div>
+              <div className="brand-mark" aria-hidden="true"><Sparkles size={24} strokeWidth={2} /></div>
               <span className="brand-name">Trialshopy</span>
             </div>
 
-            <h1>WELCOME BACK!</h1>
+            <h1>Welcome back.</h1>
 
             <p>
               Your learning journey continues here.

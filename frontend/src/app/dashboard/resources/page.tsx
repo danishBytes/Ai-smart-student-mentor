@@ -42,14 +42,14 @@ function Catalog({ resources }: { resources: CatalogResource[] }) {
       <Select id="resource-difficulty" text="Difficulty" value={difficulty} options={options.difficulties} onChange={v => reset(() => setDifficulty(v))} />
       <Select id="resource-type" text="Type" value={kind} options={options.kinds} onChange={v => reset(() => setKind(v))} />
     </div>
-    <p role="status" className="mt-3 text-sm text-slate-600">{matches.length} of {resources.length} resources. Record your progress on the matching step of your <a className="text-purple-700 underline" href="/dashboard/roadmap">roadmap</a>.</p>
+    <p role="status" className="mt-3 text-sm text-[var(--ink-600)]">{matches.length} of {resources.length} resources. Record your progress on the matching step of your <a className="inline-link" href="/dashboard/roadmap">roadmap</a>.</p>
     {!matches.length && <Empty>No resources match these filters. Try clearing one of them.</Empty>}
-    <div className="grid gap-4 py-4 md:grid-cols-2">{matches.slice(0, shown).map(r => <article key={r.id} className="space-y-2 rounded-xl border border-purple-100 p-4">
+    <div className="grid gap-4 py-4 md:grid-cols-2">{matches.slice(0, shown).map(r => <article key={r.id} className="space-y-2 item-card">
       <h3 className="font-bold"><ExternalLink url={r.url}>{r.title}</ExternalLink></h3>
       {r.description && <p className="text-sm">{r.description}</p>}
-      <p className="text-sm text-slate-600">{label(r.difficulty)} · {label(r.resource_type)} · {label(r.access)} · about {Math.round(r.estimated_duration_minutes / 60 * 10) / 10} hours</p>
-      {r.cost_information && <p className="text-xs text-slate-600">{r.cost_information}</p>}
-      <div className="flex flex-wrap gap-1">{r.skills.map(s => <span key={s} className="rounded-full bg-purple-50 px-2 py-0.5 text-xs text-purple-800">{s}</span>)}</div>
+      <p className="text-sm text-[var(--ink-600)]">{label(r.difficulty)} · {label(r.resource_type)} · {label(r.access)} · about {Math.round(r.estimated_duration_minutes / 60 * 10) / 10} hours</p>
+      {r.cost_information && <p className="meta">{r.cost_information}</p>}
+      <div className="flex flex-wrap gap-1">{r.skills.map(s => <span key={s} className="tag is-brand">{s}</span>)}</div>
     </article>)}</div>
     {shown < matches.length && <button type="button" className={secondaryButtonClass} onClick={() => setShown(n => n + PAGE)}>Show more ({matches.length - shown} left)</button>}
   </>;

@@ -2,6 +2,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { AlertTriangle, Inbox } from 'lucide-react';
 import { errorMessage, safeUrl } from '@/lib/student-api';
+import { plainSentences } from '@/lib/plain-language';
 
 export const buttonClass = 'student-button';
 export const secondaryButtonClass = 'button-secondary';
@@ -21,14 +22,15 @@ export function tone(status: string | null | undefined): 'success' | 'warning' |
 export function Badge({ status, children }: { status?: string | null; children?: ReactNode }) {
   return <span className="status-badge" data-tone={tone(status)}>{children ?? label(status ?? '')}</span>;
 }
-export function Card({ title, children, id, description, actions }: { title: string; children: ReactNode; id?: string; description?: ReactNode; actions?: ReactNode }) {
+export function Card({ title, children, id, description, actions, icon }: { title: string; children: ReactNode; id?: string; description?: ReactNode; actions?: ReactNode; icon?: ReactNode }) {
   return <section id={id} className="student-card space-y-4" aria-labelledby={id ? id + '-title' : undefined}>
-    <div className="flex flex-wrap items-start justify-between gap-3"><div className="min-w-0 space-y-1"><h2 id={id ? id + '-title' : undefined} className="text-lg font-semibold tracking-tight">{title}</h2>{description && <p className="card-description">{description}</p>}</div>{actions && <div className="flex flex-wrap gap-2">{actions}</div>}</div>
+    <div className="flex flex-wrap items-start justify-between gap-3"><div className="flex min-w-0 items-start gap-3">{icon && <span className="empty-icon !m-0 shrink-0" aria-hidden="true">{icon}</span>}<div className="min-w-0 space-y-1"><h2 id={id ? id + '-title' : undefined} className="text-lg font-semibold tracking-tight">{title}</h2>{description && <p className="card-description">{description}</p>}</div></div>{actions && <div className="flex flex-wrap gap-2">{actions}</div>}</div>
     {children}
   </section>;
 }
-export function Heading({ children, description, kicker = 'YOUR LEARNING WORKSPACE' }: { children: ReactNode; description?: string; kicker?: string }) {
-  return <div className="student-heading"><p className="student-kicker">{kicker}</p><h1>{children}</h1>{description && <p>{description}</p>}</div>;
+export function Heading({ children, description, kicker = 'Your learning space', actions }: { children: ReactNode; description?: string; kicker?: string; actions?: ReactNode }) {
+  const heading = <div className="student-heading"><p className="student-kicker">{kicker}</p><h1>{children}</h1>{description && <p>{description}</p>}</div>;
+  return actions ? <div className="page-head">{heading}<div className="page-actions">{actions}</div></div> : heading;
 }
 export function Empty({ children, icon }: { children: ReactNode; icon?: ReactNode }) {
   return <div className="student-empty"><span className="empty-icon" aria-hidden="true">{icon ?? <Inbox size={18} />}</span>{children}</div>;
@@ -39,10 +41,10 @@ export function Loading({ text = 'Loading your learning data…' }: { text?: str
 export function Failure({ error, retry }: { error: unknown; retry?: () => void }) {
   return <div role="alert" className="failure"><AlertTriangle size={18} aria-hidden="true" /><div className="space-y-3"><p>{errorMessage(error)}</p>{retry && <button className="button-secondary" onClick={retry}>Try again</button>}</div></div>;
 }
-export function Lines({ items }: { items: string[] }) { return <ul className="space-y-1 text-sm text-[#5b6578]">{items.map((text, i) => <li key={i}>{text}</li>)}</ul>; }
+export function Lines({ items }: { items: string[] }) { return <ul className="space-y-1.5 text-sm text-[var(--ink-600)]">{plainSentences(items).map((text, i) => <li key={i} className="flex gap-2"><span aria-hidden="true" className="mt-[9px] h-1 w-1 shrink-0 rounded-full bg-[var(--brand-400)]" />{text}</li>)}</ul>; }
 export function ExternalLink({ url, children }: { url: string; children: ReactNode }) {
   const href = safeUrl(url);
-  return href ? <a className="font-semibold text-[#5b3cc4] underline underline-offset-2" href={href} target="_blank" rel="noopener noreferrer">{children} <span aria-hidden="true">↗</span><span className="sr-only">(opens in a new tab)</span></a> : <span>{children} (link unavailable)</span>;
+  return href ? <a className="font-semibold text-[var(--brand-700)] underline decoration-[var(--brand-200)] underline-offset-[3px] hover:decoration-current" href={href} target="_blank" rel="noopener noreferrer">{children} <span aria-hidden="true">↗</span><span className="sr-only">(opens in a new tab)</span></a> : <span>{children} (link not available)</span>;
 }
 export function useQuery<T>(load: () => Promise<T>) {
   const [state, setState] = useState<{ data?: T; error?: unknown; loading: boolean }>({ loading: true });

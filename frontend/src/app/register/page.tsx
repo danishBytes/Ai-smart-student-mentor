@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { apiRequest } from "@/lib/api";
 import { homeFor, saveSession, type LoginResponse } from "@/lib/auth";
 import { GoogleSignInButton as GoogleLogin } from "@/components/GoogleSignInButton";
-import { CheckCircle2 } from "lucide-react";
+import { CheckCircle2, Sparkles } from "lucide-react";
 import "./../auth.css";
 
 interface RegisterResponse {
@@ -150,11 +150,11 @@ export default function RegisterPage() {
         <section className="auth-welcome">
           <div className="auth-welcome-content">
             <div className="auth-brand">
-              <div className="brand-mark" aria-hidden="true">T</div>
+              <div className="brand-mark" aria-hidden="true"><Sparkles size={24} strokeWidth={2} /></div>
               <span className="brand-name">Trialshopy</span>
             </div>
 
-            <h1>WELCOME!</h1>
+            <h1>Learn with a plan made for you.</h1>
             <p>
               We&apos;re delighted to have you here.
               Your journey towards smarter learning
@@ -188,7 +188,7 @@ export default function RegisterPage() {
                     height="40"
                     viewBox="0 0 24 24"
                     fill="none"
-                    stroke="#A78BFA"
+                    stroke="#bdb4fe"
                     strokeWidth="2"
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -324,7 +324,7 @@ export default function RegisterPage() {
                       if (credentialResponse.credential) {
                         handleGoogleAuth(credentialResponse.credential);
                       } else {
-                        setMessage("Google did not return an ID token.");
+                        setMessage("Google sign-in didn’t finish. Please try again.");
                       }
                     }}
                     onError={() => {

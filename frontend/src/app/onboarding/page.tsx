@@ -43,7 +43,7 @@ export function OnboardingForm({ profile, sessionId }: { profile: Profile | null
   }
   function submit(event: FormEvent) { event.preventDefault(); void save(step === 3 ? 'complete' : 'next'); }
   return <>
-    <div className="mb-6 flex items-start justify-between gap-4"><div><Heading>Let’s build your learning profile</Heading><p className="text-sm text-gray-600">Tell us where you are and where you want to go. Required fields are marked *.</p></div><button className="shrink-0 text-sm underline" disabled={busy} onClick={async () => { await logout(); router.replace('/'); }}>Log out</button></div>
+    <div className="mb-6 flex items-start justify-between gap-4"><div><Heading>Let’s build your learning profile</Heading><p className="text-sm text-[var(--ink-600)]">Tell us where you are and where you want to go. Required fields are marked *.</p></div><button className="shrink-0 text-sm underline" disabled={busy} onClick={async () => { await logout(); router.replace('/'); }}>Log out</button></div>
     <ol aria-label="Onboarding progress" className="mb-6 grid grid-cols-2 gap-2 sm:grid-cols-4">{steps.map((name, i) => <li key={name} aria-current={step === i ? 'step' : undefined} className={`rounded-xl p-3 text-sm ${step === i ? 'bg-purple-700 text-white' : 'bg-purple-100 text-purple-900'}`}>{i + 1}. {name}</li>)}</ol>
     <Card title={`Step ${step + 1} of 4`}><h2 ref={heading} tabIndex={-1} className="text-2xl font-bold outline-none">{steps[step]}</h2>
       <form onSubmit={submit} noValidate className="space-y-5">
@@ -51,13 +51,13 @@ export function OnboardingForm({ profile, sessionId }: { profile: Profile | null
           <legend className="sr-only">{steps[step]}</legend>
           {fields.filter(field => field.step === step).map(field => {
             const props = { id: field.name, name: field.name, value: values[field.name], onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => { setValues(v => ({ ...v, [field.name]: e.target.value })); setMessage(''); }, required: 'required' in field, 'aria-invalid': !!errors[field.name], 'aria-describedby': `${field.name}-help`, className: inputClass, ...('max' in field ? { maxLength: field.max } : {}) };
-            return <div key={field.name} className={'multiline' in field ? 'sm:col-span-2' : ''}><label htmlFor={field.name} className="mb-2 block text-sm font-semibold">{field.label}{'required' in field ? ' *' : ' (optional)'}</label>{'multiline' in field ? <textarea {...props} rows={4} /> : <input {...props} type={field.name === 'weekly_learning_hours' ? 'number' : 'text'} {...(field.name === 'weekly_learning_hours' ? { min: 1, max: 168, step: 1 } : {})} />}<p id={`${field.name}-help`} className={`mt-1 text-sm ${errors[field.name] ? 'text-red-700' : 'text-gray-600'}`}>{errors[field.name] || ('hint' in field ? field.hint : field.name === 'weekly_learning_hours' ? 'Choose 1–168 hours per week.' : '')}</p></div>;
+            return <div key={field.name} className={'multiline' in field ? 'sm:col-span-2' : ''}><label htmlFor={field.name} className="mb-2 block text-sm font-semibold">{field.label}{'required' in field ? ' *' : ' (optional)'}</label>{'multiline' in field ? <textarea {...props} rows={4} /> : <input {...props} type={field.name === 'weekly_learning_hours' ? 'number' : 'text'} {...(field.name === 'weekly_learning_hours' ? { min: 1, max: 168, step: 1 } : {})} />}<p id={`${field.name}-help`} className={`mt-1 text-sm ${errors[field.name] ? 'status-error' : 'text-gray-600'}`}>{errors[field.name] || ('hint' in field ? field.hint : field.name === 'weekly_learning_hours' ? 'Choose 1–168 hours per week.' : '')}</p></div>;
           })}
         </fieldset>
-        {failure && <p role="alert" className="rounded-xl bg-red-50 p-3 text-red-800">{failure} Your entered values are still here; try again.</p>}
+        {failure && <p role="alert" className="inline-note !block" data-tone="danger">{failure} Your entered values are still here; try again.</p>}
         <p role="status" className="text-sm text-purple-800">{busy ? 'Saving your profile…' : message}</p>
         <div className="flex flex-wrap justify-between gap-3"><button type="button" className={buttonClass} disabled={busy || step === 0} onClick={() => { setStep(s => s - 1); setFailure(''); }}>Back</button><div className="flex flex-wrap gap-3"><button type="button" className={buttonClass} disabled={busy} onClick={() => void save('draft')}>Save draft</button><button type="submit" className={buttonClass} disabled={busy}>{step === 3 ? 'Complete profile' : 'Save and continue'}</button></div></div>
-        <p className="text-xs text-gray-600">Save your draft before leaving this page. Back keeps your current entries.</p>
+        <p className="meta">Save your draft before leaving this page. Back keeps your current entries.</p>
       </form>
     </Card>
   </>;

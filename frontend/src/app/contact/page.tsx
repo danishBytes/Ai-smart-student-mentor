@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Building2, Clock, HelpCircle, LifeBuoy, ShieldCheck, Wrench } from "lucide-react";
 import PublicLayout from "@/components/public/PublicLayout";
 import ContactForm from "@/components/public/ContactForm";
-import { Eyebrow } from "@/components/public/sections";
+import { Eyebrow, NightBackdrop } from "@/components/public/sections";
 
 export const metadata: Metadata = {
   title: "Contact Trialshopy",
@@ -20,34 +20,33 @@ const topics = [
 
 const faqs = [
   { q: "Is Trialshopy free for learners?", a: "Creating an account, assessments, the AI Mentor, roadmaps and progress reports are free for learners. Linked external resources are mostly free; any cost is stated on the resource." },
-  { q: "I am a teacher or administrator. How do I sign in?", a: "Staff accounts are created by your institution’s administrator and use a username, not an email. Use the Administration Login page." },
-  { q: "My child is under 18. What do you need from me?", a: "Learners under 18 can send you a consent email. Until you confirm, the AI Mentor and sharing features stay off, while assessments and resources remain available." },
+  { q: "I’m a teacher or administrator. How do I sign in?", a: "Staff accounts are created by your institution’s administrator and use a username, not an email. Use the Staff sign-in page." },
   { q: "How do I delete my account?", a: "Signed-in learners can download all their data or delete their account from the profile page at any time." },
 ];
 
 export default function ContactPage() {
   return (
     <PublicLayout>
-      <section className="hero-shell relative overflow-hidden">
-        <div className="hero-grid absolute inset-0" aria-hidden="true" />
-        <div className="relative mx-auto grid max-w-7xl gap-10 px-6 py-14 sm:px-8 sm:py-20 lg:grid-cols-[.85fr_1.15fr] lg:gap-14 lg:px-10">
-          <div>
+      <section className="mk-intro">
+        <NightBackdrop />
+        <div className="mk-container grid gap-12 pb-20 pt-[calc(68px+64px)] lg:grid-cols-[.85fr_1.15fr] lg:gap-16 lg:pb-28 lg:pt-[calc(68px+96px)]">
+          <div className="animate-rise">
             <Eyebrow>Contact</Eyebrow>
-            <h1 className="mt-6 text-[clamp(2.3rem,5vw,3.9rem)] font-[560] leading-[1.04] tracking-[-.055em] text-[#1b2232]">We read <span className="font-serif font-normal italic text-[#5b3cc4]">every message.</span></h1>
-            <p className="mt-5 max-w-md leading-7 text-[#344054]">Send a message without signing in. It is stored securely and answered by email.</p>
-            <p className="mt-4 flex items-center gap-2 text-sm text-[#5b6578]"><Clock size={16} aria-hidden="true" />Replies usually within two working days.</p>
-            <ul className="mt-8 space-y-4">{topics.map(({ icon: Icon, title, text }) => <li key={title} className="flex gap-3"><span className="icon-chip shrink-0"><Icon size={17} aria-hidden="true" /></span><div><p className="text-sm font-semibold text-[#1b2232]">{title}</p><p className="text-sm leading-6 text-[#5b6578]">{text}</p></div></li>)}</ul>
+            <h1 className="!text-[clamp(2.5rem,5vw,4rem)]">We read <span className="mk-em">every message.</span></h1>
+            <p className="mk-lead">No account needed. Your message is stored securely and we reply by email.</p>
+            <p className="mt-5 inline-flex items-center gap-2 rounded-full bg-white/5 px-3 py-1.5 text-sm text-white/70 ring-1 ring-white/10"><Clock size={15} aria-hidden="true" />Replies usually within two working days</p>
+            <ul className="contact-topics">{topics.map(({ icon: Icon, title, text }) => <li key={title}><span className="mk-icon is-night"><Icon size={17} aria-hidden="true" /></span><div><strong>{title}</strong><p>{text}</p></div></li>)}</ul>
           </div>
           <div><ContactForm /></div>
         </div>
       </section>
 
-      <section className="bg-white py-14 sm:py-20">
-        <div className="mx-auto max-w-4xl px-6 sm:px-8 lg:px-10">
+      <section className="mk-section">
+        <div className="mx-auto max-w-3xl px-5 sm:px-8">
           <Eyebrow>Before you write</Eyebrow>
-          <h2 className="section-title mt-5 text-[clamp(1.9rem,3.6vw,2.8rem)]">Common <em>questions.</em></h2>
-          <div className="mt-8 divide-y divide-[#e3e7ef] border-y border-[#e3e7ef]">{faqs.map(({ q, a }) => <details key={q} className="group py-4"><summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-[#1b2232]">{q}<span aria-hidden="true" className="text-[#5b3cc4] transition group-open:rotate-45">+</span></summary><p className="mt-3 text-sm leading-6 text-[#5b6578]">{a}</p></details>)}</div>
-          <p className="mt-8 text-sm text-[#5b6578]">Staff member? <Link href="/staff/login" className="font-semibold text-[#5b3cc4] underline">Administration Login</Link> · Learner? <Link href="/login" className="font-semibold text-[#5b3cc4] underline">Student sign-in</Link></p>
+          <h2 className="mk-h2 mt-5">Common <em className="mk-em">questions.</em></h2>
+          <div className="mk-faq mt-10">{faqs.map(({ q, a }) => <details key={q}><summary>{q}<i aria-hidden="true">+</i></summary><p>{a}</p></details>)}</div>
+          <p className="mt-10 text-sm text-[var(--ink-500)]">Staff member? <Link href="/staff/login" className="inline-link">Staff sign-in</Link> · Learner? <Link href="/login" className="inline-link">Student sign-in</Link></p>
         </div>
       </section>
     </PublicLayout>

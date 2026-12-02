@@ -2,6 +2,7 @@
 "use client";
 
 import { useState, FormEvent } from "react";
+import { Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { apiRequest } from "@/lib/api";
@@ -59,11 +60,11 @@ export default function ForgotPasswordPage() {
         <section className="auth-welcome">
           <div className="auth-welcome-content">
             <div className="auth-brand">
-              <div className="brand-mark" aria-hidden="true">T</div>
+              <div className="brand-mark" aria-hidden="true"><Sparkles size={24} strokeWidth={2} /></div>
               <span className="brand-name">Trialshopy</span>
             </div>
 
-            <h1>RECOVER ACCOUNT</h1>
+            <h1>Let’s get you back in.</h1>
             <p>
               Don&apos;t worry, it happens to the best of us.
               Enter your email and we&apos;ll send you a
@@ -74,7 +75,7 @@ export default function ForgotPasswordPage() {
 
         <section className="auth-form-panel">
           <form className="auth-form" onSubmit={handleForgotPassword}>
-            <h2>Forgot Password</h2>
+            <h2>Forgot password</h2>
 
             <p className="auth-subtitle">
               Enter your registered email address to receive a 6-digit OTP.
